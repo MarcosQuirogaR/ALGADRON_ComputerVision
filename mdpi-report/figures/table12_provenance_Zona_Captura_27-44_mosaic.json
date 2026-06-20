@@ -1,0 +1,42 @@
+{
+  "basis_provenance": {
+    "vegetation": {
+      "n_selected": 6020,
+      "n_used": 3000
+    },
+    "sediment": {
+      "n_selected": 544649,
+      "n_used": 3000
+    },
+    "water": {
+      "n_selected": 5633,
+      "n_used": 3000
+    },
+    "cuts": {
+      "ndvi_veg": 0.8896897435188293,
+      "nir_water": 0.05581289157271385,
+      "nir_sediment_band": [
+        0.2681002259254456,
+        0.3726319789886475
+      ]
+    }
+  },
+  "ndvi_endpoints": {
+    "sediment": 0.05203795060515404,
+    "vegetation": 0.9055911302566528
+  },
+  "min_pairwise_angle_deg": {
+    "p7": 11.416820166208872,
+    "p8": 11.416820166208872
+  },
+  "residual": {
+    "p7": {
+      "mean": 0.2643452880778133,
+      "frac_above_half": 0.07399221928479023
+    },
+    "p8": {
+      "mean": 0.19090494416736464,
+      "frac_above_half": 0.0007369699933928547
+    }
+  }
+}

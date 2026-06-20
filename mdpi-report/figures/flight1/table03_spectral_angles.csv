@@ -1,0 +1,8 @@
+metric=vnir,green algae,brown algae,red algae,seagrass,sediment,water,foam
+green algae,0.0,5.2,30.2,7.5,25.8,38.0,32.5
+brown algae,5.2,0.0,29.2,11.1,26.2,38.5,32.5
+red algae,30.2,29.2,0.0,29.5,13.1,18.5,11.4
+seagrass,7.5,11.1,29.5,0.0,22.0,34.4,29.2
+sediment,25.8,26.2,13.1,22.0,0.0,15.1,7.7
+water,38.0,38.5,18.5,34.4,15.1,0.0,9.4
+foam,32.5,32.5,11.4,29.2,7.7,9.4,0.0

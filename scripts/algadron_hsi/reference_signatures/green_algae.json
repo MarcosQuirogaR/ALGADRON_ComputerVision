@@ -1,0 +1,7 @@
+{
+  "name": "green_algae",
+  "description": "Green macroalgae (Ulva lactuca, Cladophora) — chlorophyll a/b dominated spectrum with strong NIR reflectance",
+  "source": "Literature (Dekker 2001, Hochberg & Atkinson 2003)",
+  "wavelengths": [400, 420, 440, 460, 480, 500, 520, 540, 560, 580, 600, 620, 640, 660, 680, 700, 720, 740, 760, 780, 800, 850, 900, 950, 1000],
+  "reflectance":  [0.030, 0.032, 0.028, 0.026, 0.030, 0.038, 0.058, 0.075, 0.085, 0.080, 0.065, 0.048, 0.038, 0.025, 0.015, 0.035, 0.120, 0.210, 0.280, 0.310, 0.340, 0.350, 0.345, 0.330, 0.310]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "sediment",
+  "description": "Sandy/silty sediment — broad flat reflectance increasing from blue to NIR, no vegetation features",
+  "source": "Literature (Hochberg & Atkinson 2003)",
+  "wavelengths": [400, 420, 440, 460, 480, 500, 520, 540, 560, 580, 600, 620, 640, 660, 680, 700, 720, 740, 760, 780, 800, 850, 900, 950, 1000],
+  "reflectance":  [0.100, 0.115, 0.130, 0.145, 0.158, 0.168, 0.178, 0.188, 0.198, 0.210, 0.220, 0.228, 0.235, 0.240, 0.245, 0.250, 0.255, 0.260, 0.262, 0.265, 0.268, 0.272, 0.275, 0.275, 0.272]
+}

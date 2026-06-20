@@ -1,0 +1,54 @@
+# ── Data — never commit (large offline files)
+data/
+raw/
+*.bip
+*.bip.hdr
+*.bil
+*.bsq
+*.hdr
+
+# ── Build PDFs & logs
+*.pdf
+*.log
+
+# ── Internal development scratchpads
+HANDOFF.md
+INSTRUCTIONS.md
+EXECUTIVE_SUMMARY.md
+pipeline_results.md
+processing_pipeline/
+.env.example
+
+# ── Superseded analysis (pre-dates the current unmixing pipeline)
+mdpi-report/scripts/
+mdpi-report/ijms.png
+
+# ── Python / uv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# ── Outputs & binaries (regenerable from pipeline)
+output/
+*.npy
+*.npz
+
+# ── Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# ── Editor / OS
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*~

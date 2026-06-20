@@ -1,0 +1,9 @@
+class,pixels,area_m2,pct_of_valid,confidence
+green algae,32159,12.86,0.53,provisional
+mixed vegetated 1,20540,8.22,0.34,provisional
+mixed vegetated 2,806361,322.54,13.40,established
+sediment,3745933,1498.37,62.23,established
+bright substrate 2,20214,8.09,0.34,provisional
+foam,8110,3.24,0.13,provisional
+substrate & water,773287,309.31,12.85,aggregated
+unclassified,612637,245.05,10.18

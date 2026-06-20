@@ -1,0 +1,15 @@
+stage,scene,seconds,peak_private_mb,peak_working_set_mb
+01_overview,Zona_Captura_4-21_mosaic,24.15,2100.1,13603.1
+02_mnf,Zona_Captura_4-21_mosaic,52.41,2076.4,13668.0
+03_indices,Zona_Captura_4-21_mosaic,15.82,2622.3,14144.3
+04_endmembers,Zona_Captura_4-21_mosaic,58.72,2982.7,14723.7
+05_abundance,Zona_Captura_4-21_mosaic,101.66,2853.6,13380.5
+06_classify,Zona_Captura_4-21_mosaic,10.54,1387.8,13190.0
+06_classify,Zona_Captura_4-21_mosaic,22.60,1387.9,13189.3
+04_endmembers,Zona_Captura_4-21_mosaic,64.46,2962.8,14697.1
+05_abundance,Zona_Captura_4-21_mosaic,122.63,2854.7,13380.1
+06_classify,Zona_Captura_4-21_mosaic,13.04,1387.9,13190.3
+08_tiles,Zona_Captura_4-21_mosaic,100.79,4902.1,16620.9
+06_classify,Zona_Captura_4-21_mosaic,16.51,1388.2,13236.1
+12_material_cover,Zona_Captura_4-21_mosaic,326.40,2989.3,14861.3
+12_material_cover,Zona_Captura_4-21_mosaic,300.43,2989.1,14860.9

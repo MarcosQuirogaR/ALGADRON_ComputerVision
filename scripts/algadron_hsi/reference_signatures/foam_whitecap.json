@@ -1,0 +1,7 @@
+{
+  "name": "foam_whitecap",
+  "description": "Sea foam and breaking waves — very high, nearly flat reflectance across all VNIR wavelengths",
+  "source": "Literature (Frouin et al. 1996)",
+  "wavelengths": [400, 420, 440, 460, 480, 500, 520, 540, 560, 580, 600, 620, 640, 660, 680, 700, 720, 740, 760, 780, 800, 850, 900, 950, 1000],
+  "reflectance":  [0.550, 0.560, 0.570, 0.575, 0.575, 0.570, 0.565, 0.560, 0.558, 0.555, 0.552, 0.548, 0.545, 0.540, 0.535, 0.530, 0.525, 0.520, 0.515, 0.510, 0.505, 0.495, 0.480, 0.460, 0.440]
+}

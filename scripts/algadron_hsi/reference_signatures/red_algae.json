@@ -1,0 +1,7 @@
+{
+  "name": "red_algae",
+  "description": "Red macroalgae (Corallina, Gracilaria, Porphyra) — phycoerythrin and phycocyanin pigments, reflectance peak ~570 nm, strong chlorophyll trough at 680 nm",
+  "source": "Literature (Dring 1981, Koh et al. 2020)",
+  "wavelengths": [400, 420, 440, 460, 480, 500, 520, 540, 560, 580, 600, 620, 640, 660, 680, 700, 720, 740, 760, 780, 800, 850, 900, 950, 1000],
+  "reflectance":  [0.018, 0.022, 0.028, 0.032, 0.040, 0.052, 0.068, 0.085, 0.100, 0.108, 0.098, 0.080, 0.055, 0.028, 0.012, 0.025, 0.080, 0.155, 0.210, 0.235, 0.255, 0.260, 0.250, 0.235, 0.215]
+}

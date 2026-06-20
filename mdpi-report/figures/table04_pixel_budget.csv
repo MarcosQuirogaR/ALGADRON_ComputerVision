@@ -1,0 +1,6 @@
+stage,pixels,area_m2,pct_of_valid
+mosaic extent,11468688,4587.48,190.53
+surveyed (valid),6019241,2407.70,100.00
+above dominant-abundance threshold,5445519,2178.21,90.47
+retained after morphological refinement,5406604,2162.64,89.82
+rejected by refinement,135540,54.22,2.25

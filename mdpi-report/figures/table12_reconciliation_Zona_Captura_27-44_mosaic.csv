@@ -1,0 +1,9 @@
+estimate,vegetated_cover_pct,area_m2
+"NDVI >= threshold, model-free",4.31,103.9
+"NDVI two-endpoint sub-pixel, model-free",3.77,90.9
+p=7 endmember footprint,31.52,758.9
+"p=7 composition-resolved, NDVI scale",12.67,305.1
+"p=7 composition-resolved, spectral",11.74,282.6
+p=8 endmember footprint,8.37,201.5
+"p=8 composition-resolved, NDVI scale",4.86,117.0
+"p=8 composition-resolved, spectral",6.96,167.6

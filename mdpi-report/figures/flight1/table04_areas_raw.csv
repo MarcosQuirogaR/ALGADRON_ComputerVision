@@ -1,0 +1,9 @@
+class,pixels,area_m2,pct_of_valid,min_angle_deg,recovery_frequency,median_residual,confidence
+green algae,1118,0.45,0.02,5.2,0.03,0.122,aggregated
+brown algae,460,0.18,0.01,5.2,0.03,0.141,aggregated
+mixed vegetated,1503960,601.58,25.32,11.4,0.07,0.086,provisional
+seagrass,19944,7.98,0.34,7.5,0.07,0.125,aggregated
+sediment,1102303,440.92,18.56,7.7,1.00,0.053,aggregated
+bright substrate 2,5391,2.16,0.09,9.4,0.23,0.075,aggregated
+foam,2971760,1188.70,50.04,7.7,0.10,0.291,aggregated
+unclassified,334319,133.73,5.63,,,,
