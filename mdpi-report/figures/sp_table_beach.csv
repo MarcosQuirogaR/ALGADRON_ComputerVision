@@ -1,0 +1,11 @@
+block,class,pixels,pct_of_vegetated,area_m2
+BlockA,SP1,4435,1.71,1.77
+BlockA,SP2,139179,53.60,55.67
+BlockA,SP3,2311,0.89,0.92
+BlockA,SP4,18240,7.02,7.30
+BlockA,unknown,95511,36.78,38.20
+BlockB,SP1,6386,2.46,2.55
+BlockB,SP2,117005,45.05,46.80
+BlockB,SP3,4465,1.72,1.79
+BlockB,SP4,10309,3.97,4.12
+BlockB,unknown,121560,46.80,48.62
