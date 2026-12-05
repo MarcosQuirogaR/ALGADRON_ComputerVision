@@ -207,6 +207,15 @@ This inspection was qualitative and did not produce labelled spectra.
   ],
 ) <fig:field_campaign>
 
+#figure(
+  image("figures/sp_fig_workflow.png", width: 100%),
+  caption: [
+    Processing chain.
+    Top: on the controlled plots, mounds are located in the mosaics and linked to the mounting plan, and five classifiers are trained and tested on visits they never saw (LOVO: leave-one-visit-out; ALT: alternative pass of V01); mounds flagged by the label audit are left out of training.
+    Bottom: the SVM trained on the five principal visits is applied to the vegetated pixels of the beach mosaics with an open-set rule, and its output is checked with physical indices that use no labels.
+  ],
+) <fig:workflow>
+
 == Locating the Mounds <sec:mounds>
 
 Mounds were located directly in the hyperspectral mosaics, with no manual digitising.
@@ -507,6 +516,25 @@ The mean shapes of the beach pixels assigned to _Codium_ and _Gongolaria_ lie wi
     [B, NDVI ≥ 0.65 (%)], [0.8], [62.5], [5.5], [12.4], [18.8],
   ),
 ) <tab:beach>
+
+#figure(
+  image("figures/sp_fig_beach_spectra.png", width: 100%),
+  caption: [
+    Mean brightness-normalised shape (the 114 classifier features) of the beach pixels accepted as each species (black; dotted: Block A, dashed: Block B), against the mean (coloured line) and the 5–95% range (band) of the unflagged mound pixels of the five principal visits.
+    The angle between the beach and plot mean shapes is given above each panel; the gap near 760 nm is the removed O#sub[2]-A band.
+    _Codium_ and _Gongolaria_ keep their plot shape, while the beach pixels labelled _Ulva_ and _Saccorhiza_ have a flatter near-infrared plateau than their plot counterparts.
+  ],
+) <fig:beach_spectra>
+
+#figure(
+  image("figures/sp_fig_openset.png", width: 100%),
+  caption: [
+    Open-set distance $d^2$ (squared Mahalanobis distance to the predicted species, PCA-20 space).
+    (a) Distribution for pixels of the held-out plot visits classified correctly (grey) or wrongly (dashed), and for vegetated beach pixels of the least pure (NDVI 0.25–0.35) and purest (NDVI ≥ 0.65) bins, Blocks A and B pooled; the red line is the rejection threshold, the 99th percentile of the held-out correct pixels.
+    (b) Median and interquartile range of $d^2$ per NDVI bin for each block, against the interquartile range of the held-out correct plot pixels (grey band).
+    Beach pixels from a random sample of 60 000 vegetated pixels per block.
+  ],
+) <fig:openset>
 
 The label-free checks explain these numbers (@fig:beach).
 First, most beach pixels are much less pure than any pixel in the plots.

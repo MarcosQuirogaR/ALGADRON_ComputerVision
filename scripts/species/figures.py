@@ -450,32 +450,156 @@ def fig_beach():
 
 
 def fig_beach_spectra():
+    """Mean spectral shape of the beach pixels given each label, against the plot spread."""
     d = np.load(CACHE / "pixels.npz")
-    wl = d["wl"]
+    X, cls, scene, keys, wl = d["X"], d["cls"], d["scene"], list(d["scene_keys"]), d["wl"]
+    flag = flagged_mask(d["slot"], scene, keys)
+    pr = np.isin(scene, [keys.index(s.key) for s in PRINCIPAL]) & ~flag
     pairs = feature_bands(wl)
     w = np.array([wl[p].mean() for p in pairs])
-    lab = np.load(CACHE / "lab_species_means.npy")
-    fig, axs = plt.subplots(1, 4, figsize=(7.2, 1.9), sharey=True)
+    gap = np.nonzero(np.diff(w) > 10)[0]           # O2-A gap: break the lines there
+    def brk(y):
+        return np.insert(w, gap + 1, np.nan), np.insert(y, gap + 1, np.nan)
+    ang = {b: v["beach_vs_lab_shape_angle_deg"] for b, v in
+           json.loads((CACHE / "beach_results.json").read_text())["flights"].items()}
+    fig, axs = plt.subplots(1, 4, figsize=(7.2, 2.15), sharey=True)
     for k, code in enumerate(SPECIES_CODES):
         a = axs[k]
-        a.plot(w, lab[k], color=SPECIES_COLOURS[code], lw=1.4, label="controlled plots")
-        for blk, ls in (("BlockA", ":"), ("BlockB", "--")):
+        F = features(X[pr & (cls == k)], pairs)
+        q1, q3 = np.percentile(F, [5, 95], 0)
+        col = SPECIES_COLOURS[code]
+        a.fill_between(*brk(q1), brk(q3)[1], color=col, alpha=0.2, lw=0)
+        a.plot(*brk(F.mean(0)), color=col, lw=1.5)
+        for blk, ls in (("BlockA", (0, (1.2, 1.2))), ("BlockB", (0, (4, 1.5)))):
             bm = np.load(CACHE / f"beach_{blk}_species_means.npy")[k]
-            if np.all(bm == 0):
-                continue
-            a.plot(w, bm, color=INK, lw=0.9, ls=ls, label=f"beach {blk[-1]}")
-        a.set_title(SPECIES[code], style="italic")
+            if np.any(bm):
+                a.plot(*brk(bm), color=INK, lw=0.9, ls=ls)
+        a.set_title(SPECIES[code], style="italic", fontsize=7.5, pad=12)
+        a.text(0.5, 1.02, f"angle to plot mean: A {ang['BlockA'][k]:.1f}°, B {ang['BlockB'][k]:.1f}°",
+               transform=a.transAxes, ha="center", va="bottom", fontsize=6.3, color="#555555")
         a.set_xlabel("Wavelength (nm)")
-        a.set_xlim(400, 900)
-    axs[0].set_ylabel("Reflectance / mean")
-    axs[0].legend(fontsize=6, loc="upper left")
-    fig.tight_layout()
+        a.set_xlim(400, 900); a.set_xticks([400, 550, 700, 850])
+        a.spines[["top", "right"]].set_visible(False)
+    axs[0].set_ylabel("Reflectance / spectrum mean")
+    h = [Patch(fc="#999999", alpha=0.35, label="plots, 5–95% of pixels"),
+         Line2D([], [], color="#777777", lw=1.5, label="plots, mean"),
+         Line2D([], [], color=INK, lw=0.9, ls=(0, (1.2, 1.2)), label="beach A, mean of pixels given this label"),
+         Line2D([], [], color=INK, lw=0.9, ls=(0, (4, 1.5)), label="beach B, mean")]
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    fig.legend(handles=h, loc="lower center", ncol=4, fontsize=6.8, bbox_to_anchor=(0.5, 0.0), handlelength=2.2)
     fig.savefig(OUT / "sp_fig_beach_spectra.png", bbox_inches="tight")
     plt.close(fig)
 
 
+def fig_openset():
+    """Open-set distance d2: held-out plot pixels against beach pixels of different purity."""
+    from beach_purity import BINS
+    z = np.load(CACHE / "openset_dist.npz")
+    thr = json.loads((CACHE / "beach_results.json").read_text())["d2_threshold"]
+    d2b = np.concatenate([z["BlockA_d2"], z["BlockB_d2"]])
+    ndb = np.concatenate([z["BlockA_ndvi"], z["BlockB_ndvi"]])
+    edges = np.logspace(0, 4, 60)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.6), gridspec_kw={"width_ratios": [1.25, 1], "wspace": 0.3})
+    seq = ["#6baed6", "#6baed6", "#6baed6", "#3182bd", "#08519c"]   # one hue, light = mixed, dark = pure
+    for j, (lo, hi) in enumerate(zip(BINS[:-1], BINS[1:])):
+        m = (ndb >= lo) & (ndb < hi)
+        lab = f"beach, NDVI {lo:.2f}–{hi:.2f}" if hi < 1 else f"beach, NDVI ≥ {lo:.2f}"
+        if j in (0, 4):
+            a.hist(d2b[m], edges, density=False, weights=np.full(m.sum(), 100 / m.sum()),
+                   histtype="step", color=seq[j], lw=1.4, label=lab)
+    a.hist(z["lab_ok"], edges, weights=np.full(len(z["lab_ok"]), 100 / len(z["lab_ok"])),
+           histtype="stepfilled", color="#bbbbbb", alpha=0.6, lw=0, label="plots, held-out visit, correct")
+    a.hist(z["lab_bad"], edges, weights=np.full(len(z["lab_bad"]), 100 / len(z["lab_bad"])),
+           histtype="step", color=INK, lw=0.9, ls="--", label="plots, held-out visit, wrong")
+    a.axvline(thr, color="#c0392b", lw=1.0)
+    a.set_xscale("log"); a.set_xlim(1, 1e4)
+    a.set_xlabel("Squared Mahalanobis distance $d^2$ to the predicted species")
+    a.set_ylabel("% of pixels per bin")
+    a.set_title("(a) Distance to the predicted species")
+    a.spines[["top", "right"]].set_visible(False)
+    a.plot([], [], color="#c0392b", lw=1.0, label=f"rejection threshold ({thr:.1f})")
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2, fontsize=6.5, handlelength=1.8)
+    # (b) median and IQR of d2 per NDVI bin, per block
+    x = np.arange(len(BINS) - 1)
+    for off, blk, mk in ((-0.12, "BlockA", "o"), (0.12, "BlockB", "s")):
+        d2, nd = z[f"{blk}_d2"], z[f"{blk}_ndvi"]
+        q = np.array([np.percentile(d2[(nd >= lo) & (nd < hi)], [25, 50, 75]) for lo, hi in zip(BINS[:-1], BINS[1:])])
+        b.vlines(x + off, q[:, 0], q[:, 2], color=INK if blk == "BlockB" else "#8a8a8a", lw=1.6)
+        b.plot(x + off, q[:, 1], mk, color=INK if blk == "BlockB" else "#8a8a8a", ms=4.5, mec="white", mew=0.6,
+               label=f"beach {blk[-1]}, median and IQR")
+    lq = np.percentile(z["lab_ok"], [25, 50, 75])
+    b.axhspan(lq[0], lq[2], color="#bbbbbb", alpha=0.5, lw=0, label="plots, held-out correct, IQR")
+    b.axhline(thr, color="#c0392b", lw=1.0, label="rejection threshold")
+    b.set_yscale("log")
+    b.set_yticks([10, 20, 50, 100, 200], ["10", "20", "50", "100", "200"])
+    b.minorticks_off()
+    b.set_xticks(x, [f"{lo:.2f}–{hi:.2f}" if hi < 1 else f"≥{lo:.2f}" for lo, hi in zip(BINS[:-1], BINS[1:])],
+                 rotation=30, ha="right", fontsize=6.5)
+    b.set_xlim(-0.5, len(x) - 0.5)
+    b.set_xlabel("Pixel NDVI")
+    b.set_ylabel("$d^2$")
+    b.set_title("(b) Purer beach pixels lie closer to the plots")
+    b.spines[["top", "right"]].set_visible(False)
+    b.legend(loc="upper center", bbox_to_anchor=(0.5, -0.36), ncol=2, fontsize=6.5, handlelength=1.6)
+    fig.savefig(OUT / "sp_fig_openset.png", bbox_inches="tight")
+    plt.close(fig)
+
+
+def fig_workflow():
+    """Processing chain from the controlled plots to the beach."""
+    from matplotlib.patches import FancyBboxPatch
+    fig, ax = plt.subplots(figsize=(7.2, 3.7))
+    ax.set_xlim(0, 100); ax.set_ylim(-3, 51); ax.axis("off")
+    W, H = 15.3, 13.5
+    cx = [8 + i * 16.8 for i in range(6)]
+    yt, ym, yb = 37.0, 20.5, 4.4
+    plot_fc, beach_fc = "#eef5ee", "#eaf1f8"
+    def box(i, y, title, body, fc):
+        x0 = cx[i] - W / 2
+        ax.add_patch(FancyBboxPatch((x0, y - H / 2), W, H, boxstyle="round,pad=0,rounding_size=1.2",
+                                    fc=fc, ec="#8a8a8a", lw=0.6))
+        ax.text(cx[i], y + H / 2 - 1.5, title, ha="center", va="top", fontsize=6.1, weight="bold")
+        ax.text(cx[i], y + H / 2 - 5.0, body, ha="center", va="top", fontsize=5.7, linespacing=1.3)
+    def arrow(p0, p1, conn="arc3"):
+        ax.annotate("", xy=p1, xytext=p0, arrowprops=dict(arrowstyle="-|>", color="#555555", lw=0.8,
+                                                         shrinkA=0, shrinkB=0, mutation_scale=7,
+                                                         connectionstyle=conn))
+    ax.text(0.5, 50.5, "Controlled plots, 1 cm (September–October 2026)", ha="left", va="top", fontsize=7.5,
+            weight="bold", color="#2e6b35")
+    top = [("Scenes", "V01–V05 principal\nand V01alt"),
+           ("Mound location", "angle to the tarp,\nrow tracking,\nlinked to the plan"),
+           ("Core pixels", "3 cm erosion\nof each mound"),
+           ("Features", "400–900 nm,\nO$_2$-A band out,\n114 shape values"),
+           ("Classifiers", "SAM, LDA, RF,\nMLP, SVM"),
+           ("Validation", "LOVO and ALT,\nmound majority\nvote")]
+    for i, (t, bdy) in enumerate(top):
+        box(i, yt, t, bdy, plot_fc)
+        if i:
+            arrow((cx[i - 1] + W / 2, yt), (cx[i] - W / 2, yt))
+    box(3, ym, "Segmentation", "six classes, on\nscenes unseen\nin training", plot_fc)
+    box(5, ym, "Label audit", "3 models reject\nthe plan, SVM\nvote ≥ 0.8: mound\nout of training", plot_fc)
+    arrow((cx[4] - 4, yt - H / 2), (cx[3] + W / 2, ym), conn="angle,angleA=-90,angleB=180,rad=0")
+    arrow((cx[5], yt - H / 2), (cx[5], ym + H / 2))
+    arrow((cx[5] - W / 2, ym), (cx[4] + 4.5, yt - H / 2), conn="angle,angleA=180,angleB=-90,rad=0")
+    ax.plot([0.5, 99.5], [12.4, 12.4], color="#bbbbbb", lw=0.6, ls=(0, (3, 2)))
+    ax.text(0.5, 10.8, "Beach survey, 2 cm\nPraia da Ladeira\nApril 2026", ha="left", va="top", fontsize=7.5,
+            weight="bold", color="#2d5d8a", linespacing=1.25)
+    bottom = [(2, "Mosaics", "Blocks A and B,\nsame low tide"),
+              (3, "Vegetation", "NDVI ≥ 0.25"),
+              (4, "Species model", "SVM trained on\nthe five visits,\nopen-set rule ($d^2$)"),
+              (5, "Label-free checks", "GPI, BAI and\nNIR slope by\nNDVI bin; a\nvisible-only SVM")]
+    for j, (i, t, bdy) in enumerate(bottom):
+        box(i, yb, t, bdy, beach_fc)
+        if j:
+            arrow((cx[i - 1] + W / 2, yb), (cx[i] - W / 2, yb))
+    arrow((cx[4] + 1, yt - H / 2), (cx[4] + 1, yb + H / 2))
+    fig.savefig(OUT / "sp_fig_workflow.png", bbox_inches="tight")
+    plt.close(fig)
+
+
 ALL = {"plots": fig_plots, "spectra": fig_spectra, "gallery": fig_gallery, "accuracy": fig_accuracy,
-       "segmaps": fig_segmaps, "beach": fig_beach, "beach_spectra": fig_beach_spectra}
+       "segmaps": fig_segmaps, "beach": fig_beach, "beach_spectra": fig_beach_spectra,
+       "openset": fig_openset, "workflow": fig_workflow}
 
 if __name__ == "__main__":
     style()

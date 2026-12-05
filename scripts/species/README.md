@@ -29,7 +29,8 @@ Run from this folder with the project virtual environment (`../../.venv/Scripts/
 | 8 | `beach.py` | `beach_*_classes.npy`, `beach_results.json` | ~40 min |
 | 9 | `beach_check.py`, `beach_purity.py` | `beach_check.json`, `beach_purity.json` | ~5 min |
 | 10 | `vis_only.py` | `vis_only_results.json` (400–700 nm model, LOVO + beach) | ~40 min |
-| 11 | `figures.py` | `../../mdpi-report/figures/sp_*.png`, `sp_table_*.csv` | ~5 min |
+| 11 | `openset_dist.py` | `openset_dist.npz` (d² of held-out plot and beach pixels) | ~2 min |
+| 12 | `figures.py` | `../../mdpi-report/figures/sp_*.png`, `sp_table_*.csv` | ~5 min |
 
 \*Indicative, AMD Ryzen 7 5800X, 32 GB RAM; steps 6–8 can run in parallel.
 
