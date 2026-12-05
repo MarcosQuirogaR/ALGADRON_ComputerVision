@@ -184,8 +184,10 @@ def fig_spectra():
         for x in (540, 675, 705):
             a.axvline(x, color="#bbbbbb", lw=0.5, zorder=0)
     axs[1].sharey(axs[2])
-    axs[0].legend(fontsize=6.5, loc="upper left", prop={"style": "italic", "size": 6.5}, handlelength=1.2)
-    fig.tight_layout()
+    h, l = axs[0].get_legend_handles_labels()
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    fig.legend(h, l, loc="lower center", ncol=5, prop={"style": "italic", "size": 7}, handlelength=1.6,
+               bbox_to_anchor=(0.5, 0.0))
     fig.savefig(OUT / "sp_fig_spectra.png", bbox_inches="tight")
     plt.close(fig)
 
@@ -243,8 +245,9 @@ def fig_accuracy():
     ax.set_ylim(0.4, 1.0)
     ax.yaxis.grid(True, color="#e6e6e6", lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(ncol=5, fontsize=6.5, loc="lower left", handletextpad=0.1, columnspacing=0.7)
-    ax.set_title("(a) Leave-one-visit-out accuracy by classifier")
+    ax.legend(ncol=5, fontsize=6.5, loc="lower center", bbox_to_anchor=(0.5, 1.0), handletextpad=0.1,
+              columnspacing=0.9, borderaxespad=0.2)
+    ax.set_title("(a) Leave-one-visit-out accuracy by classifier", pad=16)
     ax = axs[1]
     cm = np.array(r["lovo"]["SVM"]["pooled_unflagged"]["cm"], float)
     cmn = cm / cm.sum(1, keepdims=True)
@@ -364,7 +367,7 @@ def fig_beach():
         over[lab == k] = to_rgb(col)
 
     fig = plt.figure(figsize=(7.2, 5.0))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 1], hspace=0.62, wspace=0.32)
+    gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 1], hspace=0.7, wspace=0.55)
     a0, a1, a2 = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[0, 2])
     a0.imshow(rgb); a0.set_title("(a) Block B, true colour")
     a1.imshow(over); a1.set_title("(b) Transferred labels")
@@ -372,8 +375,10 @@ def fig_beach():
         a.set_xticks([]); a.set_yticks([])
         for sp in a.spines.values():
             sp.set_visible(False)
-    a0.plot([20, 120], [win - 25, win - 25], color="white", lw=2.5)
-    a0.text(70, win - 35, "2 m", color="white", ha="center", va="bottom", fontsize=7)
+    # scale bar below the image, outside the photo
+    a0.plot([0, 100], [win + 18, win + 18], color=INK, lw=2, clip_on=False, solid_capstyle="butt")
+    a0.text(108, win + 18, "2 m", color=INK, ha="left", va="center", fontsize=7, clip_on=False)
+    a0.set_ylim(win - 0.5, -0.5)
     h = [Patch(fc=SPECIES_COLOURS[c], label=SPECIES[c].split()[0]) for c in SPECIES_CODES] +         [Patch(fc="#7a7a7a", label="unknown")]
     a1.legend(handles=h, loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=3, fontsize=6.3,
               handlelength=1, columnspacing=0.8, prop={"style": "italic", "size": 6.3})
@@ -414,22 +419,25 @@ def fig_beach():
             meds.append((med, code))
         lo_ = min(lab_rng[c][idx][0] for c in SPECIES_CODES)
         hi_ = max(lab_rng[c][idx][2] for c in SPECIES_CODES)
-        gap = 0.07 * (hi_ - lo_)
+        gap = 0.09 * (hi_ - lo_)
         ys = []
         for med, code in sorted(meds):
             y = med if not ys or med - ys[-1] >= gap else ys[-1] + gap
             ys.append(y)
-            a.text(len(x) - 0.45, y, SPECIES[code].split()[0], color=INK, fontsize=5.8, va="center",
-                   ha="left", style="italic")
+            a.annotate(SPECIES[code].split()[0], xy=(1.0, med), xycoords=("axes fraction", "data"),
+                       xytext=(1.03, y), textcoords=("axes fraction", "data"), color=INK, fontsize=5.8,
+                       va="center", ha="left", style="italic", annotation_clip=False,
+                       arrowprops=dict(arrowstyle="-", color=SPECIES_COLOURS[code], lw=0.6,
+                                       shrinkA=0, shrinkB=0))
         for rows, ls, mk, lbl in ((rowsA, ":", "o", "beach A"), (rowsB, "-", "s", "beach B")):
             a.plot(x, [r["median_index_all"][idx] for r in rows], ls=ls, marker=mk, ms=3.2, color=INK, lw=1, label=lbl)
         a.set_xticks(x, [f'{c:.2f}' if c < 0.8 else "≥0.65" for c in centers], fontsize=6.3)
-        a.set_xlim(-0.4, len(x) + 0.9)
+        a.set_xlim(-0.4, len(x) - 0.6)
         a.set_xlabel("Pixel NDVI (bin centre)")
         a.set_title(titles[idx])
         a.spines[["top", "right"]].set_visible(False)
-        if j == 0:
-            a.legend(fontsize=6, loc="upper left")
+        if j == 1:
+            a.legend(fontsize=6.5, loc="upper center", bbox_to_anchor=(0.5, -0.32), ncol=2, frameon=False)
     fig.savefig(OUT / "sp_fig_beach.png", bbox_inches="tight")
     plt.close(fig)
     br = json.loads((CACHE / "beach_results.json").read_text())

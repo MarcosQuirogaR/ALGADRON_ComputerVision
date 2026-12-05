@@ -1,7 +1,7 @@
 """Compose the field-campaign montage (Fig. 2) from the deployment photographs.
 
 Four phone photographs are letterboxed onto uniform white tiles (EXIF
-orientation respected) and laid out as a 2x2 grid with corner panel labels, at
+orientation respected) and laid out as a 2x2 grid with a title band above each photo (no text drawn over the photographs), at
 a controlled resolution so the manuscript PDF stays light.
 """
 
@@ -21,9 +21,11 @@ PANELS = [
     ("IMG_2329.JPEG", "d", "Intertidal reconnaissance"),
 ]
 
-TILE_W, TILE_H = 1100, 750          # landscape tile (4:3-ish)
+TILE_W, TILE_H = 1100, 790          # tile = header band + photo area
+HEAD_H = 56                         # title band above the photo (never drawn over it)
 PAD = 10
 BG = (255, 255, 255)
+INK = (40, 40, 40)
 
 
 def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -35,32 +37,26 @@ def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
-def _fit_tile(img: Image.Image) -> Image.Image:
-    """Letterbox an EXIF-corrected image onto a uniform white tile."""
+def _fit_photo(img: Image.Image, w: int, h: int) -> Image.Image:
+    """Letterbox an EXIF-corrected image onto a white area of w x h."""
     img = ImageOps.exif_transpose(img).convert("RGB")
-    tile = Image.new("RGB", (TILE_W, TILE_H), BG)
-    inner = ImageOps.contain(img, (TILE_W - 2 * PAD, TILE_H - 2 * PAD))
-    tile.paste(inner, ((TILE_W - inner.width) // 2, (TILE_H - inner.height) // 2))
-    return tile
+    area = Image.new("RGB", (w, h), BG)
+    inner = ImageOps.contain(img, (w - 2 * PAD, h - 2 * PAD))
+    area.paste(inner, ((w - inner.width) // 2, (h - inner.height) // 2))
+    return area
 
 
 def main() -> None:
-    label_font = _load_font(46)
-    cap_font = _load_font(30)
+    cap_font = _load_font(34)
 
     tiles = []
     for fname, label, role in PANELS:
-        tile = _fit_tile(Image.open(FIG_DIR / fname))
+        tile = Image.new("RGB", (TILE_W, TILE_H), BG)
+        tile.paste(_fit_photo(Image.open(FIG_DIR / fname), TILE_W, TILE_H - HEAD_H), (0, HEAD_H))
         draw = ImageDraw.Draw(tile)
-        # Panel label on a dark chip, top-left.
-        draw.rectangle([8, 8, 66, 66], fill=(20, 40, 90))
-        draw.text((22, 12), label, fill=(255, 255, 255), font=label_font)
-        # Role caption on a translucent strip, bottom.
-        strip_h = 44
-        strip = Image.new("RGBA", (TILE_W, strip_h), (20, 40, 90, 200))
-        tile.paste(strip, (0, TILE_H - strip_h), strip)
-        draw.text((16, TILE_H - strip_h + 8), f"({label}) {role}",
-                  fill=(255, 255, 255), font=cap_font)
+        text = f"({label}) {role}"
+        tw = draw.textlength(text, font=cap_font)
+        draw.text(((TILE_W - tw) / 2, 10), text, fill=INK, font=cap_font)
         tiles.append(tile)
 
     grid = Image.new("RGB", (2 * TILE_W + PAD, 2 * TILE_H + PAD), BG)
