@@ -447,7 +447,7 @@ Mixed pixels at the mound edges, which were excluded from training, are mostly g
 Outside the tarp, the green specks on the soil are weeds and grass, which the model calls _Ulva_ because it has no class for land plants; inside the tarp, the bright wrinkles of the alternative scene produce thin false streaks.
 Both are reminders that a closed set of classes will name anything it is shown, which is the problem the open-set rule addresses on the beach.
 Scored over the full mound footprints, edges included, the maps assign the planned species to 82 of the 90 principal mounds; the errors are the seven flagged mounds and V05 P04D, the same eight mounds missed by the pixel-level test (@sec:res-lovo).
-On the alternative scene, segmented by a model trained only on V02–V05, 12; the exception is P02C, a _Saccorhiza_ mound lying on a bright, striped band of the mosaic (visible in @fig:plots), which the map calls _Gongolaria_ of the 13 mounds are correct.
+On the alternative scene, segmented by a model trained only on V02–V05, 12 of the 13 mounds are correct; the exception is P02C, a _Saccorhiza_ mound lying on a bright, striped band of the mosaic (visible in @fig:plots), which the map calls _Gongolaria_.
 
 #figure(
   image("figures/sp_fig_segmaps.png", width: 100%),

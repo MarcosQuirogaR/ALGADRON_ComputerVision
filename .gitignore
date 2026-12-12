@@ -52,3 +52,7 @@ desktop.ini
 .idea/
 .vscode/
 *~
+
+# Local agent reports and generated Word files
+.agent/
+mdpi-report/main.docx
