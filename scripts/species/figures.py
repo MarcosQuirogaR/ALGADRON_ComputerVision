@@ -230,13 +230,14 @@ def fig_gallery():
 def fig_accuracy():
     r = json.loads((CACHE / "classify_results_clean.json").read_text())
     rp = json.loads((CACHE / "classify_results_plan.json").read_text())
+    rn = json.loads((CACHE / "classify_results_nested.json").read_text())["models"]   # main LOVO result
     visits = [s.key for s in PRINCIPAL]
     fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.6), gridspec_kw={"width_ratios": [1.25, 1]})
     ax = axs[0]
     greys = {"SAM": "#9a9a9a", "LDA": "#7a7a7a", "RF": "#5a5a5a", "MLP": "#3a3a3a", "SVM": "#257de0"}
     xs = np.arange(len(visits))
     for i, mname in enumerate(MODEL_ORDER):
-        y = [r["lovo"][mname]["per_visit"][v]["oa"] for v in visits]
+        y = [rn[mname]["per_visit_oa"][v] for v in visits]
         off = (i - 2) * 0.12
         ax.plot(xs + off, y, "o", ms=4.2, color=greys[mname], mec="white", mew=0.6,
                 label=mname, zorder=3 if mname == "SVM" else 2)
@@ -249,7 +250,7 @@ def fig_accuracy():
               columnspacing=0.9, borderaxespad=0.2)
     ax.set_title("(a) Leave-one-visit-out accuracy by classifier", pad=16)
     ax = axs[1]
-    cm = np.array(r["lovo"]["SVM"]["pooled_unflagged"]["cm"], float)
+    cm = np.array(rn["SVM"]["pooled"]["cm"], float)
     cmn = cm / cm.sum(1, keepdims=True)
     ax.imshow(cmn, cmap="Blues", vmin=0, vmax=1)
     for i in range(N_SP):
@@ -270,7 +271,7 @@ def fig_accuracy():
              "lovo_mound_unflagged", "lovo_oa_planlabels_training", "alt_oa_with_V01", "alt_oa_without_V01",
              "alt_mound_with_V01", "alt_mound_without_V01", "f1_SP1", "f1_SP2", "f1_SP3", "f1_SP4"]]
     for mname in MODEL_ORDER:
-        L = r["lovo"][mname]
+        L = rn[mname]
         A = r["alt"][mname]
         f1 = L["pooled_unflagged"]["f1"]
         rows.append([mname, L["pooled"]["oa"], L["pooled"]["macro_f1"], L["pooled"]["mound_acc"],
@@ -282,7 +283,7 @@ def fig_accuracy():
         csv.writer(fh).writerows([[f"{x:.4f}" if isinstance(x, float) else x for x in row] for row in rows])
     vrows = [["visit"] + MODEL_ORDER]
     for v in visits:
-        vrows.append([v] + [f'{r["lovo"][m]["per_visit"][v]["oa"]:.4f}' for m in MODEL_ORDER])
+        vrows.append([v] + [f'{rn[m]["per_visit_oa"][v]:.4f}' for m in MODEL_ORDER])
     with open(OUT / "sp_table_visits.csv", "w", newline="") as fh:
         csv.writer(fh).writerows(vrows)
 
