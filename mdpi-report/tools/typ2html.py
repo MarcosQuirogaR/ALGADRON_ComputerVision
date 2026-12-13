@@ -173,6 +173,12 @@ def format_ref(e: dict) -> str:
 # ----------------------------------------------------------------- converter
 
 
+def hfield_raw(header: str, name: str) -> str:
+    m = re.search(name + r":\s*\[", header)
+    k = m.end() - 1
+    return header[k + 1:match_close(header, k)]
+
+
 class Conv:
     def __init__(self, src: str, bib: dict, base: Path):
         self.src, self.bib, self.base = src, bib, base
@@ -334,7 +340,7 @@ class Conv:
         style = "" if abbrev else ' style="border-collapse:collapse;border-top:1.2pt solid black;border-bottom:1.2pt solid black"'
         h = []
         if caption:
-            h.append(f'<p class="caption"><b>{label_num}.</b> {caption}</p>')
+            h.append(f'<p class="caption">{label_num}: {caption}</p>')
         h.append(f'<table width="100%"{style}>')
         for r_i, r in enumerate(rows):
             h.append("<tr>")
@@ -342,7 +348,7 @@ class Conv:
             for txt, span, hdr in r:
                 bd = "border-bottom:0.8pt solid black;" if (r_i == 0 and not abbrev) else ""
                 sp = f' colspan="{span}"' if span > 1 else ""
-                h.append(f'<td{sp} style="{bd}padding:1pt 4pt;font-size:{9 if not abbrev else 9}pt">{txt}</td>')
+                h.append(f'<td{sp} style="{bd}padding:2pt 4.5pt;font-size:{8 if not abbrev else 9}pt">{txt}</td>')
             h.append("</tr>")
         h.append("</table>")
         return "\n".join(h)
@@ -373,8 +379,8 @@ class Conv:
         im = re.search(r'image\("([^"]+)"', inner_wo)
         if im:
             p = (self.base / im.group(1)).resolve()
-            return (f'<p class="figure"><img src="{p.as_uri()}" width="600"></p>\n'
-                    f'<p class="caption"><b>{num}.</b> {cap or ""}</p>')
+            return (f'<p class="figure"><img src="{p.as_uri()}" width="499"></p>\n'
+                    f'<p class="caption">{num}: {cap or ""}</p>')
         tm = re.search(r"table\(", inner_wo)
         k = tm.end() - 1; j = match_close(inner_wo, k)
         return self.table_html(inner_wo[k + 1:j], cap, num)
@@ -409,7 +415,32 @@ class Conv:
         if corr:
             o.append(f'<p class="affil"><sup>*</sup> Correspondence: {html.escape(corr.group(1))}</p>')
         o.append(f'<p class="abstract"><b>Abstract:</b> {self.inline(" ".join(hfield("abstract").split()))}</p>')
-        o.append(f'<p class="abstract"><b>Keywords:</b> {"; ".join(html.escape(k) for k in kw)}</p>')
+        o.append(f'<p class="abstract keywords"><b>Keywords:</b> {"; ".join(html.escape(k) for k in kw)}.</p>')
+        # first-page side bar (citation, dates, licence), placed in a text box by html2docx.ps1
+        names = "; ".join(n for n, _, _ in authors)
+        doi = re.search(r'doi:\s*"([^"]+)"', header).group(1)
+        yr = re.search(r"year:\s*(\d+)", header).group(1)
+        mo = re.search(r'month:\s*"([^"]+)"', header).group(1)
+        dy = re.search(r"day:\s*(\d+)", header).group(1)
+        side = [f"<b>Citation:</b> {html.escape(names)}. {title}. <i>Remote Sens.</i> <b>{yr},</b> {dy}, {mo}. "
+                f"https://doi.org/{doi}"]
+        chunk: list[str] = []
+        prev_br = True
+        for ln in hfield_raw(header, "details").split("\n") + [""]:
+            st = ln.strip()
+            if st.startswith("#v(") or not st:
+                if chunk:
+                    side.append("<br>".join(chunk)); chunk = []
+                prev_br = True
+                continue
+            br = st.endswith("\\")
+            st = st[:-1].strip() if br else st
+            if prev_br:
+                chunk.append(self.inline(st))
+            else:
+                chunk[-1] += " " + self.inline(st)
+            prev_br = br
+        self.sidebar = "".join(f"<p>{x}</p>" for x in side)
 
         # body
         lines = body.split("\n")
@@ -491,20 +522,21 @@ class Conv:
         flush(); flush_list()
         css = """
 body { font-family: 'Palatino Linotype', 'Book Antiqua', serif; font-size: 10pt; }
-p { margin: 0 0 6pt 0; text-align: justify; line-height: 1.15; }
-h1 { font-size: 18pt; font-weight: bold; margin: 6pt 0 12pt 0; }
-h2 { font-size: 11pt; font-weight: bold; margin: 12pt 0 6pt 0; }
-h3 { font-size: 10pt; font-weight: bold; font-style: italic; margin: 9pt 0 4pt 0; }
-h4 { font-size: 10pt; font-style: italic; margin: 6pt 0 3pt 0; }
-p.article { font-style: italic; font-size: 10pt; margin-bottom: 4pt; }
-p.authors { font-weight: bold; font-size: 10pt; }
-p.affil { font-size: 8pt; margin: 0 0 2pt 0; }
-p.abstract { font-size: 9pt; margin: 8pt 0 4pt 0; }
-p.figure { text-align: center; margin: 8pt 0 2pt 0; }
-p.caption { font-size: 9pt; margin: 2pt 0 10pt 0; }
-td { font-size: 9pt; vertical-align: top; }
-li { margin-bottom: 3pt; text-align: justify; }
-ol.refs li { font-size: 9pt; }
+p { margin: 0 0 7pt 0; text-align: justify; line-height: 13.5pt; }
+h1 { font-size: 18pt; font-weight: bold; margin: 0 0 4pt 0; line-height: 21pt; }
+h2 { font-size: 14pt; font-weight: bold; margin: 14pt 0 8pt 0; }
+h3 { font-size: 12pt; font-weight: bold; margin: 12pt 0 8pt 0; }
+h4 { font-size: 10pt; font-weight: bold; margin: 10pt 0 6pt 0; }
+p.article { font-style: italic; margin: 6pt 0 2pt 0; }
+p.authors { font-weight: bold; margin: 0 0 8pt 0; }
+p.affil { font-size: 9pt; margin: 0; line-height: 11.5pt; text-align: left; }
+p.abstract { font-size: 9pt; margin: 8pt 0 0 0; line-height: 12pt; }
+p.keywords { margin: 8pt 0 10pt 0; padding-bottom: 5pt; border-bottom: 0.5pt solid black; }
+p.figure { text-align: center; margin: 8pt 0 4pt 0; line-height: normal; }
+p.caption { font-size: 8pt; margin: 2pt 37pt 12pt 37pt; line-height: 10pt; }
+td { font-size: 8pt; vertical-align: top; }
+li { margin-bottom: 4pt; text-align: justify; line-height: 13.5pt; }
+ol.refs li { font-size: 9pt; line-height: 11.5pt; }
 """
         return ('<!DOCTYPE html><html><head><meta charset="utf-8"><title>manuscript</title>'
                 f"<style>{css}</style></head><body>\n" + "\n".join(o) + "\n</body></html>")
@@ -517,6 +549,10 @@ def main():
     bib = parse_bib((src_p.parent / bibm.group(1)).read_text(encoding="utf-8"))
     c = Conv(src, bib, src_p.parent)
     out_p.write_text(c.run(), encoding="utf-8")
+    out_p.with_name(out_p.stem + "_sidebar.html").write_text(
+        '<!DOCTYPE html><html><head><meta charset="utf-8"><style>p { font-family: \'Palatino Linotype\'; '
+        'font-size: 7pt; line-height: 9pt; margin: 0 0 9pt 0; text-align: left; }</style></head><body>'
+        + c.sidebar + "</body></html>", encoding="utf-8")
     missing = sorted(set(re.findall(r"(?<![\w\\])@([a-z][\w]*:[\w\-]+)", src[src.index("= Introduction"):])) - set(c.labels))
     print(f"{len(c.cites)} references, {sum(v.startswith('Figure') for v in c.labels.values())} figures, "
           f"{sum(v.startswith('Table') for v in c.labels.values())} tables; unresolved labels: {missing}")

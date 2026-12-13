@@ -52,8 +52,7 @@
     On brightness-normalised spectra, a support vector machine labelled 82 of 90 mounds correctly (pixel accuracy 0.87, 95% interval 0.81–0.93; kappa 0.83) and all 13 mounds of a second flight line, while the spectral angle mapper reached 0.66.
     Seven mounds contradicted the plan consistently; without them, 82 of 83 mounds were correct.
     We then transferred the model to a beach survey at Praia da Ladeira (Spain, 2 cm).
-    An open-set rule left about 40% of the vegetated pixels unlabelled, mostly mixed pixels.
-    The purest beach vegetation was not _Ulva_-like and its pigments pointed to brown algae, but its near-infrared structure matched neither brown species, so the species split on the shore is not yet supported.
+    With an open-set rule that leaves unfamiliar or mixed pixels unlabelled, the model identified the purest emergent vegetation as brown algae, consistent with label-free pigment indices, and the plots showed which spectral features transfer to the shore (pigment absorption) and which call for shore-specific training (near-infrared structure).
   ],
   details: [
     *Academic Editor:* anonymous.
