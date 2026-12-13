@@ -66,3 +66,38 @@ def for_display(array: np.ndarray, max_edge: int = MAX_DISPLAY_EDGE) -> np.ndarr
     """
     step = display_step(array.shape[0], array.shape[1], max_edge)
     return np.asarray(array[::step, ::step])
+
+
+def map_marks(ax, px_m: float, bar_m: float, north_deg: float = 0.0,
+              bar_xy=(0.06, 0.04), arrow_xy=(0.86, 0.88), fontsize: float = 6.5,
+              scale: bool = True) -> None:
+    """Scale bar (data units of `px_m` metres per pixel) and north arrow on an image axis.
+
+    `north_deg` is the counter-clockwise rotation applied to a north-up raster before display
+    (0 for UTM rasters shown as stored); the arrow then points to grid north.
+    """
+    import math
+    import matplotlib.patheffects as pe
+    halo = [pe.withStroke(linewidth=2.2, foreground="white")]
+    if scale:
+        x0, x1 = ax.get_xlim()
+        y0, y1 = ax.get_ylim()
+        n = bar_m / px_m
+        bx = x0 + bar_xy[0] * (x1 - x0)
+        by = y0 + bar_xy[1] * (y1 - y0)
+        ax.plot([bx, bx + n], [by, by], color="black", lw=2, solid_capstyle="butt",
+                path_effects=[pe.withStroke(linewidth=3.6, foreground="white")])
+        lab = f"{bar_m:g} m"
+        ax.annotate(lab, (bx + n / 2, by), xytext=(0, 2.5), textcoords="offset points",
+                    ha="center", va="bottom", fontsize=fontsize, path_effects=halo)
+    a = math.radians(north_deg)
+    ux, uy = -math.sin(a), math.cos(a)
+    dx, dy = ux * 15, uy * 15
+    ax.annotate("", xy=arrow_xy, xycoords="axes fraction", xytext=(-dx, -dy),
+                textcoords="offset points",
+                arrowprops=dict(arrowstyle="-|>", color="black", lw=1.2, mutation_scale=9,
+                                shrinkA=0, shrinkB=0,
+                                path_effects=[pe.withStroke(linewidth=2.6, foreground="white")]))
+    ax.annotate("N", arrow_xy, xycoords="axes fraction", xytext=(ux * 6, uy * 6),
+                textcoords="offset points", ha="center", va="center", fontsize=fontsize,
+                fontweight="bold", path_effects=halo)

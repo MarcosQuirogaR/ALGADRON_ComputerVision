@@ -68,6 +68,8 @@ def main() -> None:
         axes[2].set_title(f"(c) NDVI >= {thr:.2f} (algae)")
         for ax in axes:
             ax.set_axis_off()
+        viz.map_marks(axes[0], cube.pixel_size[0] * step,
+                      10, bar_xy=(0.05, 0.06), arrow_xy=(0.9, 0.85), fontsize=8)
         fig.suptitle(f"NDVI reveals emergent macroalgae "
                      f"({frac:.1f}% of the surveyed area)")
         viz.save(fig, out / "fig_ndvi_hero.png")

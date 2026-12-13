@@ -2,7 +2,7 @@
 #import "@preview/physica:0.9.3"
 
 #show: mdpi_template.template.with(
-  title: [Recognising Intertidal Macroalgae Across Days with UAV Hyperspectral Imaging: From Controlled Plots to the Shore],
+  title: [Recognising Intertidal Macroalgae with UAV Hyperspectral Imaging: From Controlled Plots to the Shore],
   authors: (
     (
       name: "Pedro Orgeira Crespo",
@@ -136,10 +136,10 @@ Every accuracy reported here comes from a visit or a scene that the model did no
 Both campaigns used the same imaging system: a Resonon Pika-L push-broom spectrometer (300 bands, 370.5–1006.7 nm, ≈2.1 nm sampling, 17 mm lens) on a DJI M350 RTK quadcopter, with an auxiliary battery and onboard storage for the sensor and real-time kinematic (RTK) positioning from a DJI D-RTK 2 base station.
 ANFACO-CECOPESCA converted the raw line scans into orthorectified surface-reflectance mosaics (SpectrononPro Stage-5 product), stored as float32 cubes in ENVI band-interleaved-by-pixel (BIP) format on WGS-84 / UTM 29N (EPSG:32629).
 @tab:acq lists the settings of each campaign.
-All plot flights were single automatic passes along the same 42 m line: the sensor footprint was 4.56–4.58 m wide on every visit, the flight axis deviated from a straight line by 0.12–0.50 m (standard deviation), and the flight log of V03 shows pitch and roll within ±2° and a speed of 0.42–0.44 m/s during the pass.
+All plot flights followed the same 42 m line, as automatic waypoint missions on V02–V05 and in manual positioning mode on V01. The M350 RTK flight logs (decoded with dji-log-parser 0.9) give, over the 15 m passes of the five visits, a height of 14.8–15.2 m above the take-off point, a ground speed of 0.4–0.5 m/s, pitch between −6° and +1° and roll within ±3° (95% of records), and a fixed RTK solution throughout. The sensor footprint was 4.56–4.58 m wide on every visit and the flight axis deviated from a straight line by 0.12–0.50 m (standard deviation).
 
 #figure(
-  caption: [Acquisition settings of the two campaigns. Local times (CEST) are the starts of the flight logs of each day; solar angles were computed for those times and the site position.],
+  caption: [Acquisition settings of the two campaigns. Local times (CEST), speeds and solar angles cover all passes at the survey height recorded in the UAV flight logs of each campaign.],
   table(
     columns: (auto, 1fr, 1fr),
     align: (left, left, left),
@@ -148,12 +148,12 @@ All plot flights were single automatic passes along the same 42 m line: the sens
     [Platform, positioning], table.cell(colspan: 2)[DJI M350 RTK, D-RTK 2 mobile base],
     [Dates], [24 Sep, 1, 13, 15 and 20 Oct 2026], [17 Apr 2026],
     [Flights used], [5 principal + 1 alternative pass], [2 blocks (A, B)],
-    [Altitude, speed], [15 m AGL, 0.5 m/s], [30 m, 1 m/s],
+    [Altitude, speed], [15 m AGL, 0.4–0.5 m/s], [30 m, 0.9–1.1 m/s],
     [Mosaic grid (GSD)], [1 cm], [2 cm],
     [Calibration], [Resonon panel (12% and 24%), per day and per pass], [Reference panel in Block B],
     [Scene content], [Mounds of four species on a dark tarp], [Sand, water, wrack, emergent algae],
-    [Local time], [11:27–13:40], [11:19–12:20],
-    [Solar zenith, azimuth], [44–65°, 133–165°], [43–53°, 112–127°],
+    [Local time], [11:28–13:33], [11:19–12:17],
+    [Solar zenith, azimuth], [45–65°, 134–164°], [44–53°, 112–126°],
     [Wind], [light (not measured)], [not measured],
   ),
 ) <tab:acq>
@@ -173,13 +173,13 @@ The plan of the first visit (V01) used 60 cm mounds and varied the condition per
 @fig:plots shows the six scenes with the planned species of every detected mound.
 
 Five principal flights (V01–V05), one per visit, form the main data set.
-The delivery also includes a second flight line over V01 (V01 alt.), flown minutes apart from the principal pass and calibrated on its own panel.
+The delivery also includes a second flight line over V01 (V01 alt.), flown about 20 minutes before the principal pass and calibrated on its own panel.
 Both passes see the same mounds, so the alternative scene is not a new sample of the species; it tests whether a segmentation trained elsewhere gives the same answer on a second, separately calibrated acquisition of the same objects.
 
 #figure(
   image("figures/sp_fig_plots.png", width: 100%),
   caption: [
-    The controlled plots in the six scenes, rotated so that the tarp runs south (bottom) to north (top).
+    The controlled plots in the six scenes (42.314° N, 7.812° W), rotated so that the tarp runs south (bottom) to north (top); the arrows show grid north (UTM 29N) and the scale bar applies to every panel.
     True-colour composite (640, 550 and 460 nm) with the contour of every detected mound coloured by the species in the mounting plan.
     Block labels P01–P05 are shown for V01 and V02.
     Dashed contours mark the seven mounds whose spectra contradict the plan (@sec:audit).
@@ -463,7 +463,7 @@ On the alternative scene, segmented by a model trained only on V02–V05, 12 of 
   caption: [
     Six-class segmentation of each scene by an SVM that never saw it: the principal scenes by the leave-one-visit-out model of their fold, and V01 alt. by a model trained on V02–V05 only.
     The percentage under each title is the share of mounds whose majority class over the full footprint equals the plan.
-    Compare with the plan in @fig:plots.
+    Compare with the plan in @fig:plots; scale and north as in @fig:plots.
   ],
 ) <fig:segmaps>
 
@@ -478,7 +478,7 @@ This is the limit that the controlled plots are meant to remove.
 
 #figure(
   image("figures/fig_ndvi_hero.png", width: 100%),
-  caption: [Block B of the beach survey.
+  caption: [Block B of the beach survey (42.114° N, 8.827° W; north up, UTM 29N).
     (*a*) True-colour orthomosaic; the small blue rectangle near the centre is the reference panel.
     (*b*) NDVI from $-0.2$ to $0.8$.
     (*c*) Pixels with NDVI ≥ 0.25, the vegetation mask used for the species maps.
@@ -567,7 +567,7 @@ The visible-only model also rejects almost nothing (0.04–0.4% of vegetated pix
   image("figures/sp_fig_beach.png", width: 100%),
   caption: [
     Transfer of the species model to the beach.
-    (a) A 10 m × 10 m window of Block B, the one with the most vegetated pixels.
+    (a) A 10 m × 10 m window of Block B, the one with the most vegetated pixels (north up).
     (b) Labels from the full-spectrum SVM with the open-set rule on pixels with NDVI ≥ 0.25 (grey: rejected as unknown).
     (c) Share of unknown pixels (grey) and of each species, by NDVI bin, for Block A (light) and Block B (dark).
     (d–f) Median of three physical indices of the beach vegetated pixels per NDVI bin (black), against the median (line) and interquartile range (band) of each species in the controlled plots.

@@ -24,6 +24,7 @@ from scipy import ndimage as ndi
 from classify import N_SP, feature_bands, features, flagged_mask
 from mounds import STEP, band
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from algadron_hsi.viz import map_marks
 from scenes import (CACHE, CLASS_COLOURS, PRINCIPAL, SCENES, SPECIES, SPECIES_CODES,
                     SPECIES_COLOURS, cached_quicklook)
 
@@ -125,6 +126,7 @@ def fig_plots():
             ls = "--" if (s.visit, m["slot"]) in flagged else "-"
             ax.contour(mm, [0.5], colors=[col], linewidths=1.3 if ls == "-" else 1.6, linestyles=ls)
         ax.set_title(f"{s.key.replace('V01alt', 'V01 alt.')}\n{s.date[5:].replace('-', '/')}", fontsize=7.5)
+        map_marks(ax, 0.01 * STEP, 1, north_deg=_ROT[s.key], scale=(s is SCENES[0]))
         ax.set_xticks([]); ax.set_yticks([])
         for sp in ax.spines.values():
             sp.set_visible(False)
@@ -307,6 +309,7 @@ def fig_segmaps():
         ax.imshow(p_r[rs, cs], cmap=cmap, vmin=-0.5, vmax=6.5, interpolation="nearest")
         acc = summ[s.key]["mound_acc"]
         ax.set_title(f"{s.key.replace('V01alt', 'V01 alt.')}\n{100 * acc:.0f}% mounds", fontsize=7.5)
+        map_marks(ax, 0.01 * STEP, 1, north_deg=_ROT[s.key], scale=(s is SCENES[0]))
         ax.set_xticks([]); ax.set_yticks([])
         for sp in ax.spines.values():
             sp.set_visible(False)
@@ -380,6 +383,7 @@ def fig_beach():
     a0.plot([0, 100], [win + 18, win + 18], color=INK, lw=2, clip_on=False, solid_capstyle="butt")
     a0.text(108, win + 18, "2 m", color=INK, ha="left", va="center", fontsize=7, clip_on=False)
     a0.set_ylim(win - 0.5, -0.5)
+    map_marks(a0, 0.02, 2, scale=False, arrow_xy=(0.9, 0.86))
     h = [Patch(fc=SPECIES_COLOURS[c], label=SPECIES[c].split()[0]) for c in SPECIES_CODES] +         [Patch(fc="#7a7a7a", label="unknown")]
     a1.legend(handles=h, loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=3, fontsize=6.3,
               handlelength=1, columnspacing=0.8, prop={"style": "italic", "size": 6.3})

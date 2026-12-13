@@ -113,17 +113,18 @@ try {
             if ($k -gt 0) { $doc.Range($r.Start, $r.Start + $k).Font.Superscript = -1 }
         }
     }
-    # Tables: table-body style; text-column width, or full width when they have many columns
+    # Tables: table-body style, text-column width
     foreach ($tb in @($doc.Tables)) {
         if ($tb.Range.Text -like '*Academic Editor*') { continue }   # template history block
         $tb.Range.Style = 'MDPI_4.2_table_body'
-        $tb.Range.Font.Name = 'Palatino Linotype'; $tb.Range.Font.Size = 9
-        $tb.Rows.AllowBreakAcrossPages = 0
         $wide = $tb.Columns.Count -ge 6
-        $tb.Rows.LeftIndent = [single]$(if ($wide) { 0 } else { $TextL })
+        # every table stays inside the text column; wide ones use 8 pt, the journal's minimum
+        $tb.Range.Font.Name = 'Palatino Linotype'; $tb.Range.Font.Size = [single]$(if ($wide) { 8 } else { 9 })
+        $tb.Rows.AllowBreakAcrossPages = 0
+        $tb.Rows.LeftIndent = [single]$TextL
         $tb.AllowAutoFit = -1; $tb.AutoFitBehavior(1)
-        $tb.PreferredWidthType = 3; $tb.PreferredWidth = [single]$(if ($wide) { $FullW } else { $TW })
-        if (-not $wide) { $tb.AutoFitBehavior(2) }                # wide tables keep content widths, no wrapping
+        $tb.PreferredWidthType = 3; $tb.PreferredWidth = [single]$TW
+        $tb.AutoFitBehavior(2)
         foreach ($row in @($tb.Rows)) { $row.Range.ParagraphFormat.KeepWithNext = -1 }
     }
     # Figures: text-column width, at most 60% of the page height, same factor in both directions
