@@ -642,7 +642,7 @@ The plots turn a single unsupervised survey into a controlled test of what UAV h
   funding acquisition, F.A.-A.
   All authors have read and agreed to the published version of the manuscript.
 
-  *Funding:* This research received no external funding.
+  *Funding:* This research was funded by MCIN/AEI/10.13039/501100011033 and by the European Union NextGenerationEU/PRTR, grant number CPP2022-009870 (Proyectos de Colaboración Público-Privada 2022).
 
   *Institutional Review Board Statement:* Not applicable.
 
