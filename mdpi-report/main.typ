@@ -115,7 +115,7 @@ Pigment content, water content and canopy thickness change with light history, s
 When the training and test pixels come from the same scene, and often from the same patch, an accuracy figure measures how well the classifier interpolates inside one acquisition, not how well it recognises a species on another day @roberts2017cv.
 
 In an earlier analysis within this project we followed the unsupervised route at Praia da Ladeira, a sandy beach in the Ría de Vigo (Spain).
-That chain (noise-whitened vertex extraction, consensus over resamples, sub-pixel unmixing and a residual test for missing endmembers) produced a defensible estimate of vegetated cover, but could name its vegetation classes only as "vegetation-like" because the literature references it relied on are too similar to separate groups, let alone species.
+Spectral unmixing gave a consistent estimate of vegetated cover, but could name its vegetation classes only as "vegetation-like", because the literature references it relied on are too similar to separate groups, let alone species.
 The present paper adds the missing ingredient: labelled spectra of four common Galician macroalgae, acquired with the same sensor under controlled but realistic conditions.
 
 We built a controlled plot of 15 m by 2 m on a dark tarp and laid out mounds of _Ulva_ spp. (green), _Codium_ spp. (green, siphonous), _Saccorhiza polyschides_ (brown kelp) and _Gongolaria baccata_ (brown fucoid) following a written plan, and flew it five times between 24 September and 20 October 2026, with a new layout of the species each time.
@@ -220,7 +220,7 @@ This inspection was qualitative and did not produce labelled spectra.
 
 == Locating the Mounds <sec:mounds>
 
-Mounds were located directly in the hyperspectral mosaics, with no manual digitising.
+@fig:workflow summarises the processing chain. Mounds were located directly in the hyperspectral mosaics, with no manual digitising.
 Each mosaic was first decimated to a 2 cm grid for this step, and three masks were built from spectral angles, which do not depend on brightness:
 
 + *Tarp.* The mat is the largest dark object in the scene (reflectance at 650 nm below 0.08) whose spectrum differs from the surrounding soil by more than 15°.
@@ -287,7 +287,7 @@ The SVM was applied to every 2 cm pixel within 0.8 m of the tarp, and each mound
 
 On the beach there is no labelled reference, so the transfer was designed to fail safely and to be checkable.
 
-*Vegetation mask.* Only pixels with NDVI ≥ 0.25, the model-free threshold of the unsupervised analysis (@sec:unsup), were classified.
+*Vegetation mask.* Only pixels with NDVI ≥ 0.25 were classified. This model-free threshold comes from our earlier unsupervised analysis of the same mosaics, where it agreed with a sub-pixel unmixing estimate of vegetated cover (4.31% and 4.86% of Block B); the vegetation endmembers of that analysis could not be named, because the literature references used for naming lie within 2.6–6.9° of each other @hochberg2003benthic @kutser2006seaweed @smithalberte1994absorption.
 
 *Open-set rule.* A classifier trained on four species will assign every input to one of them, including red algae, seagrass, wrack or wet sand, which it has never seen @scheirer2013openset.
 We therefore modelled each species as a Gaussian in the space of the first 20 principal components of the training features, and computed the squared Mahalanobis distance $d^2$ of each pixel to the class predicted by the SVM.
@@ -303,16 +303,6 @@ the brown-algae index $"BAI" = (R_570 - R_520)\/(R_570 + R_520)$, which responds
 and the near-infrared slope $"NIRS" = R_860 \/ R_760$, which separates the rising near-infrared plateau of the thick brown thalli from the flat plateau of the green ones.
 If the classifier transferred well, each beach class should fall inside the plot range of its own species.
 These checks use no labels, so they test the transferred maps independently of the classifier.
-
-== Unsupervised Reference Analysis of the Beach <sec:unsup>
-
-The beach mosaics were first analysed without labels, and that analysis is summarised here because it provides the vegetation mask and the cover figures against which the species maps are read.
-The chain (details in the released code) is:
-a minimum noise fraction (MNF) transform with the noise covariance from shift differences @green1988mnf, keeping components with eigenvalue above 1.5 (16 for Block B);
-vertex component analysis @nascimento2005vca repeated over 30 half-samples of the scene and clustered into seven consensus endmembers, each reported with its recovery frequency over the replicates @bateson2000bundles @somers2011variability @meinshausen2010stability;
-fully constrained least-squares abundances @heinz2001fcls with the per-pixel relative reconstruction residual kept as a test of model adequacy;
-and a composition-resolved cover, where the mean abundance of each endmember is weighted by its own vegetation content on the two-endpoint NDVI scale @gutman1998fractional @carlson1997ndvi.
-Endmembers were named by spectral angle against a library of seven literature references @hochberg2003benthic @kutser2006seaweed @smithalberte1994absorption.
 
 == Implementation <sec:impl>
 
@@ -467,15 +457,6 @@ On the alternative scene, segmented by a model trained only on V02–V05, 12 of 
   ],
 ) <fig:segmaps>
 
-== The Beach: Unsupervised Reference <sec:res-unsup>
-
-The unsupervised analysis provides the frame for the species maps.
-A model-free NDVI threshold (NDVI ≥ 0.25) marks 4.31% of the surveyed area of Block B (103.9 m#super[2]) and 4.37% of Block A as vegetated (@fig:ndvi).
-On Block B, the endmember set found by the consensus search first left the standing water of the rising tide unexplained: the mean relative residual was 0.264 and 7.4% of the pixels were reproduced to less than half their signal.
-Adding a water endmember taken from the darkest near-infrared pixels lowered these to 0.191 and 0.07%, and the composition-resolved vegetated cover became 4.86%, close to the model-free 4.31% (@tab:reconcile).
-None of the vegetation endmembers could be given a functional group: the literature references are within 2.6–6.9° of each other over the full range, and the green-algae endmember (9.0° from its reference) was recovered in only 5 of 30 replicates.
-This is the limit that the controlled plots are meant to remove.
-
 #figure(
   image("figures/fig_ndvi_hero.png", width: 100%),
   caption: [Block B of the beach survey (42.114° N, 8.827° W; north up, UTM 29N).
@@ -485,29 +466,14 @@ This is the limit that the controlled plots are meant to remove.
   ],
 ) <fig:ndvi>
 
-#figure(
-  caption: [Vegetated cover of Block B by the estimators of the unsupervised analysis, all on the same surveyed mask of 6 019 241 pixels (2408 m#super[2]).
-    $bold(M)$ is the consensus endmember set ($p = 7$) and $bold(M)'$ the same set completed with a water endmember.
-  ],
-  table(
-    columns: (1.8fr, auto, auto),
-    align: (left, right, right),
-    [*Estimator*], [*Cover (%)*], [*Area (m#super[2])*],
-    [NDVI ≥ 0.25, model-free], [4.31], [103.9],
-    [NDVI two-endpoint sub-pixel, model-free], [3.77], [90.9],
-    [$bold(M)$: hard-label area of vegetated classes], [14.27], [343.6],
-    [$bold(M)$: abundance sum of vegetated classes], [31.52], [758.9],
-    [$bold(M)'$: abundance sum of vegetated classes], [8.37], [201.5],
-    [$bold(M)'$: composition-resolved, NDVI scale], [*4.86*], [*117.0*],
-  ),
-) <tab:reconcile>
-
 == The Beach: Species Recognition <sec:res-beach>
 
+The vegetation mask covers 4.31% of the surveyed area of Block B (103.9 m#super[2]) and 4.37% of Block A (@fig:ndvi).
 Applied to the 259 725 vegetated pixels of Block B and the 259 676 of Block A, the full-spectrum SVM with the open-set rule ($d^2$ threshold 90.4, from held-out visits) leaves 46.8% and 36.8% of them as _unknown_ (@tab:beach).
 Among the accepted pixels, _Saccorhiza_ dominates in both blocks (45.0% and 53.6% of all vegetated pixels), followed by _Gongolaria_ (4.0% and 7.0%), with small shares of _Ulva_ and _Codium_.
 The two blocks, flown over the same shore in the same low-tide window, give similar proportions.
-The mean shapes of the beach pixels assigned to _Codium_ and _Gongolaria_ lie within 3.5° and 10° of their plot means, but those assigned to _Ulva_ and _Saccorhiza_ lie 14–16° away, far more than the day-to-day spread of these species in the plots.
+The mean shapes of the beach pixels assigned to _Codium_ and _Gongolaria_ lie within 3.5° and 10° of their plot means, but those assigned to _Ulva_ and _Saccorhiza_ lie 14–16° away, far more than the day-to-day spread of these species in the plots (@fig:beach_spectra).
+The open-set distance of the beach pixels falls toward the plot range as the pixels become purer, so most rejected pixels are mixtures rather than foreign material (@fig:openset).
 
 #figure(
   caption: [Species recognised on the vegetated pixels (NDVI ≥ 0.25) of the beach, as a share of the vegetated pixels and as area, with the full-spectrum SVM and the open-set rule.
@@ -700,16 +666,15 @@ The plots turn a single unsupervised survey into a calibrated test of what UAV h
     align: (left, left, left, left),
     stroke: none,
     inset: 2.5pt,
-    [ALT], [Alternative-scene test], [NDVI], [Normalised Difference Vegetation Index],
-    [BAI], [Brown-Algae Index], [NIR], [Near-Infrared],
-    [BIP], [Band-Interleaved-by-Pixel], [NIRS], [Near-Infrared Slope],
-    [FCLS], [Fully Constrained Least Squares], [OA], [Overall Accuracy],
+    [ALT], [Alternative-scene test], [NIR], [Near-Infrared],
+    [BAI], [Brown-Algae Index], [NIRS], [Near-Infrared Slope],
+    [BIP], [Band-Interleaved-by-Pixel], [OA], [Overall Accuracy],
     [GPI], [Green-Peak Index], [RF], [Random Forest],
     [GSD], [Ground Sampling Distance], [RTK], [Real-Time Kinematic],
     [LDA], [Linear Discriminant Analysis], [SAM], [Spectral Angle Mapper],
     [LOVO], [Leave-One-Visit-Out], [SVM], [Support Vector Machine],
     [MLP], [Multilayer Perceptron], [UAV], [Unmanned Aerial Vehicle],
-    [MNF], [Minimum Noise Fraction], [VCA], [Vertex Component Analysis],
+    [NDVI], [Normalised Difference Vegetation Index], [], [],
   )
 ]
 
