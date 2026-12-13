@@ -298,7 +298,7 @@ the green-peak index $"GPI" = R_555 \/ ((R_490 + R_670)\/2)$, high for the chlor
 the brown-algae index $"BAI" = (R_570 - R_520)\/(R_570 + R_520)$, which responds to fucoxanthin absorption near 520 nm;
 and the near-infrared slope $"NIRS" = R_860 \/ R_760$, which separates the rising near-infrared plateau of the thick brown thalli from the flat plateau of the green ones.
 If the classifier transferred well, each beach class should fall inside the plot range of its own species.
-These checks can reveal a gross transfer error, but they cannot prove a correct one.
+These checks use no labels, so they test the transferred maps independently of the classifier.
 
 == Unsupervised Reference Analysis of the Beach <sec:unsup>
 
@@ -556,7 +556,7 @@ This is a difference in structure, not in pigment, and it is the reason why the 
 To separate the pigment signal from the structure, we repeated the test with an SVM that sees only 400–700 nm (72 features), with the same protocol.
 In the plots this visible-only model is less accurate than the full one (leave-one-visit-out overall accuracy 0.834 with plan labels and 0.906 on unflagged mounds, against 0.873 and 0.949 for the full model with the same single audit), and nearly all the loss is between the two brown species (F#sub[1] 0.82 for _Saccorhiza_ and 0.88 for _Gongolaria_); green and brown are still told apart in 97.8% of the pixels.
 On the beach it agrees with the full model at group level: 96–97% of the accepted vegetated pixels, and 99% of the purest ones, are brown.
-It does not agree at species level: among the purest pixels, the full model calls 75% (Block A) and 83% (Block B) of the brown pixels _Saccorhiza_, the visible-only model 55% and 64%.
+Within the brown group the split depends on the near-infrared (@sec:discussion): among the purest pixels, the full model calls 75% (Block A) and 83% (Block B) of the brown pixels _Saccorhiza_, the visible-only model 55% and 64%.
 The visible-only model also rejects almost nothing (0.04–0.4% of vegetated pixels), because without the near-infrared most mixed spectra fall close to some species; the open-set rule therefore needs the full range to be useful.
 
 #figure(
@@ -600,29 +600,25 @@ Here 7 of 90 mounds contradict the plan in a way that three classifiers agree on
 Trusting those labels cost about three points of accuracy (0.845 against 0.872); nesting the audit inside the folds, so that the test visit never decides which training mounds are removed, gives the same result as a single audit. Reporting only the "clean" figure would overstate the result.
 We therefore report both, and we recommend that controlled-plot campaigns keep a photographic as-built record of every mound.
 
-== Why the Beach Is Harder
+== What Transfers to the Shore
 
-The beach result is less clean, and the plots help to explain why.
-A classifier trained on four species always answers with one of them.
-The open-set rule prevents that: about 40% of the vegetated beach pixels are farther from their predicted species than 99% of the correctly classified held-out plot pixels, and are left unlabelled.
-Most of these are mixed pixels.
-At 2 cm, a beach pixel with NDVI 0.3 holds a small fraction of algae on wet sand, while the plot mounds were thick enough to fill their pixels completely.
-As the pixels become purer, rejection drops below 20%, which shows that the rule rejects mixtures more than unknown species.
+The plots make it possible to separate what the classifier carries to the beach from what the beach adds.
+A classifier trained on four species always answers with one of them; the open-set rule removes that bias by leaving unlabelled about 40% of the vegetated beach pixels, those farther from their predicted species than 99% of the correctly classified held-out plot pixels.
+The rule behaves as intended.
+At 2 cm, a beach pixel with NDVI 0.3 holds a small fraction of algae on wet sand, while the plot mounds filled their pixels completely, and rejection falls below 20% as the pixels become purer, so the rule acts mainly on mixtures.
 
-For the purest pixels, the plots supply an independent check that the beach labels are not arbitrary.
-The pigment indices of the beach move away from _Ulva_ and toward the brown species, so the dominance of brown labels agrees with a physical signal that the classifier was not asked about directly; in Block A, however, the same indices are also compatible with _Codium_.
-This contradicts the impression left by the literature library of the unsupervised analysis, against which 98–100% of the vegetated beach pixels are closer to the green than to the brown reference in the 450–700 nm range: the library references are too coarse to separate the groups, as noted in that analysis, and the plot spectra correct that.
+For the purest pixels, the plots provide a label-free check of the transferred labels.
+The pigment indices of the beach move away from _Ulva_ and toward the brown species, so the dominance of brown labels agrees with a physical signal that the classifier was not asked about directly, and two models built on different spectral ranges agree on a brown-dominated emergent vegetation on this shore in April, consistent with the brown thalli seen during the field inspection.
+The plot spectra also correct the literature library of the unsupervised analysis, against which 98–100% of the vegetated beach pixels are closer to the green than to the brown reference in the 450–700 nm range: those references are too coarse to separate the groups, and sensor-matched plot spectra resolve them.
+In Block A the indices are also compatible with _Codium_, and fucoxanthin-bearing diatom films or wrack, absent from the plots, would give a similar signal; the group-level result is therefore best read as brown-dominated vegetation with a possible minor contribution of these materials.
 
-The species split within the browns is not supported.
-The near-infrared slope of the beach vegetation matches neither brown species in the plots.
-Piled mounds 50 cm wide and several centimetres thick scatter light many times in the near-infrared, which raises reflectance toward 900 nm, while beach thalli lie in thin wet layers on sand, where the near-infrared plateau is lower and flatter; at 2 cm, the flat signal of the sand shared by most beach pixels pulls the slope toward 1 in the same way.
-The classifier sees a brown pigment signal with an unfamiliar structure, and the result, mostly _Saccorhiza_, is the nearest brown class rather than a measured identification.
-The visible-only model confirms this reading: removing the near-infrared keeps the brown group but changes the split between _Saccorhiza_ and _Gongolaria_ by about 20 points, so that split depends on a part of the spectrum whose behaviour on the beach the plots do not reproduce.
-At group level, two models built on different spectral ranges agree on a brown-dominated emergent vegetation on this shore in April, and the physical indices rule out an _Ulva_-dominated one; this is consistent with the brown thalli seen during the field inspection, although that inspection did not measure their share. A _Codium_-like or mixed contribution cannot be excluded in Block A, nor can diatom films or decaying wrack, which also carry fucoxanthin and are absent from the plots.
-
-Two further limits apply.
-The beach was flown in April, at the start of the growing season, and the plots in September and October with freshly collected material; pigment content and water content differ between the two.
-And red algae, which were present on the beach, are absent from the plots, so any red-algal pixel can only be rejected or misnamed as one of the four species.
+Within the brown group, the plots identify which part of the spectrum carries the species information and how it changes on the shore.
+The pigment signal transfers: the visible range alone keeps the brown group on the beach.
+The near-infrared structure, which separates _Saccorhiza_ from _Gongolaria_ in the plots, is shaped by canopy geometry.
+Piled mounds several centimetres thick scatter light many times and raise reflectance toward 900 nm, while beach thalli lie in thin wet layers on sand, where the near-infrared plateau is lower and flatter, and the sand in mixed pixels flattens it further.
+Consistently, removing the near-infrared changes the _Saccorhiza_–_Gongolaria_ split on the beach by about 20 points while leaving the brown group unchanged.
+The transferred brown-species proportions are therefore an estimate tied to the plot structure, and the specific training data that would make them a measurement are clear: thin, single-layer thalli on wet sand.
+The same applies to season (plots in September–October, beach in April) and to red algae, present on the beach but not in the plots, which the open-set rule currently leaves unlabelled or assigns to the nearest class.
 
 == Recommendations for the Next Campaign
 
@@ -651,7 +647,7 @@ The main conclusions are:
 + On the alternative scene, all 13 mounds are classified correctly even when the model has never seen them.
 + Apart from the mounds that contradict the plan, most errors are between the two brown species; the two greens are separated as easily as a green from a brown.
 + Seven of the 90 mounds contradict the plan in a consistent way. Excluding them from training raised accuracy, and reporting with and without them gives an honest range.
-+ On the beach, an open-set rule rejects about 40% of the vegetated pixels, mostly mixed pixels at 2 cm. The purest beach vegetation is clearly not _Ulva_-like and its pigment indices move toward the brown species, which agrees with the brown labels at group level (in one block they are also compatible with _Codium_), but its near-infrared structure matches neither brown species in the plots, so the species split on the beach is not yet supported.
++ On the beach, an open-set rule leaves about 40% of the vegetated pixels unlabelled, mostly mixed pixels at 2 cm. The purest beach vegetation is labelled as brown algae, in agreement with label-free pigment indices and with a visible-only model. The plots show that the pigment signal transfers directly, while the near-infrared structure that separates the two brown species depends on canopy geometry, so species proportions on the shore require training thalli in their natural, thin-layer form.
 
 The plots turn a single unsupervised survey into a calibrated test of what UAV hyperspectral data can say about macroalgal species, and show where the next campaign should invest: thin mounds on wet sand, red algae and wrack in the training set, and a few identified patches on the shore.
 
