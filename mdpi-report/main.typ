@@ -2,7 +2,7 @@
 #import "@preview/physica:0.9.3"
 
 #show: mdpi_template.template.with(
-  title: [From Controlled Plots to the Shore: Species-Level UAV Hyperspectral Recognition of Four Intertidal Macroalgae],
+  title: [Recognising Intertidal Macroalgae Across Days with UAV Hyperspectral Imaging: From Controlled Plots to the Shore],
   authors: (
     (
       name: "Pedro Orgeira Crespo",
@@ -136,9 +136,10 @@ Every accuracy reported here comes from a visit or a scene that the model did no
 Both campaigns used the same imaging system: a Resonon Pika-L push-broom spectrometer (300 bands, 370.5–1006.7 nm, ≈2.1 nm sampling, 17 mm lens) on a DJI M350 RTK quadcopter, with an auxiliary battery and onboard storage for the sensor and real-time kinematic (RTK) positioning from a DJI D-RTK 2 base station.
 ANFACO-CECOPESCA converted the raw line scans into orthorectified surface-reflectance mosaics (SpectrononPro Stage-5 product), stored as float32 cubes in ENVI band-interleaved-by-pixel (BIP) format on WGS-84 / UTM 29N (EPSG:32629).
 @tab:acq lists the settings of each campaign.
+All plot flights were single automatic passes along the same 42 m line: the sensor footprint was 4.56–4.58 m wide on every visit, the flight axis deviated from a straight line by 0.12–0.50 m (standard deviation), and the flight log of V03 shows pitch and roll within ±2° and a speed of 0.42–0.44 m/s during the pass.
 
 #figure(
-  caption: [Acquisition settings of the two campaigns. Parameters marked _not recorded_ were not logged.],
+  caption: [Acquisition settings of the two campaigns. Local times (CEST) are the starts of the flight logs of each day; solar angles were computed for those times and the site position.],
   table(
     columns: (auto, 1fr, 1fr),
     align: (left, left, left),
@@ -151,7 +152,9 @@ ANFACO-CECOPESCA converted the raw line scans into orthorectified surface-reflec
     [Mosaic grid (GSD)], [1 cm], [2 cm],
     [Calibration], [Resonon panel (12% and 24%), per day and per pass], [Reference panel in Block B],
     [Scene content], [Mounds of four species on a dark tarp], [Sand, water, wrack, emergent algae],
-    [Solar zenith, wind], [not recorded], [not recorded],
+    [Local time], [11:27–13:40], [11:19–12:20],
+    [Solar zenith, azimuth], [44–65°, 133–165°], [43–53°, 112–127°],
+    [Wind], [light (not measured)], [not measured],
   ),
 ) <tab:acq>
 
@@ -163,13 +166,14 @@ It was divided into five blocks along its length, P01 (south) to P05 (north), wi
 Each block thus holds four mound positions, twenty in total.
 
 Four species, all common on Galician shores, were collected fresh for every visit: _Ulva_ spp. (SP1, sheet-like green algae), _Saccorhiza polyschides_ (SP2, a large brown kelp), _Codium_ spp. (SP3, dark-green spongy siphonous algae) and _Gongolaria baccata_ (SP4, a brown fucoid, formerly _Cystoseira baccata_).
+_Ulva_ and _Codium_ were identified to genus and the two brown algae to species; for brevity, the four taxa are called species in the rest of the paper.
 They were chosen to cover two green and two brown species, with one pair (_Ulva_ and _Codium_) sharing the main chlorophylls but differing strongly in structure; _Codium_ also carries the carotenoid siphonaxanthin, which absorbs in the green.
 In every block the four positions hold the four species once, and the order changes between blocks and between visits following a written mounting plan (version 1.0.8), so that a species never stays in the same place.
 The plan of the first visit (V01) used 60 cm mounds and varied the condition per block (control, thin layer, thick layer, light and moderate sand cover); visits V02 to V05 used 50 cm mounds of medium thickness with no sand.
 @fig:plots shows the six scenes with the planned species of every detected mound.
 
 Five principal flights (V01–V05), one per visit, form the main data set.
-The delivery also includes a second flight line over V01 (V01 alt.), made a few minutes after the first and calibrated on its own panel.
+The delivery also includes a second flight line over V01 (V01 alt.), flown minutes apart from the principal pass and calibrated on its own panel.
 Both passes see the same mounds, so the alternative scene is not a new sample of the species; it tests whether a segmentation trained elsewhere gives the same answer on a second, separately calibrated acquisition of the same objects.
 
 #figure(
@@ -312,7 +316,7 @@ Endmembers were named by spectral angle against a library of seven literature re
 
 == Implementation <sec:impl>
 
-All processing is in Python.
+All processing is in Python 3.13 with NumPy 2.5, SciPy 1.18, scikit-learn 1.9 and Matplotlib 3.11.
 The cubes are read through a memory map in row blocks of a fixed byte budget (256 MiB), so memory use does not grow with the size of the mosaic.
 Every script has a fixed random seed, and the full pipeline, from mound location to beach maps, runs in about three hours on an AMD Ryzen 7 5800X (8 cores) with 32 GB of RAM.
 
@@ -641,7 +645,7 @@ The open-set rule follows the general idea of rejecting inputs outside the train
 We built controlled plots with mounds of four common Galician macroalgae, two green (_Ulva_ spp., _Codium_ spp.) and two brown (_Saccorhiza polyschides_, _Gongolaria baccata_), on a dark tarp, flew them five times with a UAV hyperspectral sensor, and used the result to train and test species classifiers across days.
 The main conclusions are:
 
-+ The mounds can be located and linked to the mounting plan automatically from the hyperspectral mosaics, and the result is repeatable on an independent flight line.
++ The mounds can be located and linked to the mounting plan automatically from the hyperspectral mosaics, and the result is repeatable on a second, separately calibrated flight line.
 + With brightness-normalised spectral shapes (400–900 nm), an SVM trained on four visits labels 91% of the mounds of the fifth visit correctly using the plan labels (pixel accuracy 0.872, 95% interval 0.81–0.93, kappa 0.827), and 99% of the mounds whose spectra agree with the plan.
   LDA, RF and MLP perform similarly, within the spread between visits; SAM is 21 points worse.
 + On the alternative scene, all 13 mounds are classified correctly even when the model has never seen them.
@@ -679,7 +683,7 @@ The plots turn a single unsupervised survey into a calibrated test of what UAV h
 
   *Data Availability Statement:* The processing pipeline and Typst source for this manuscript are openly available at #link("https://github.com/MarcosQuirogaR/ALGADRON_ComputerVision"). The hyperspectral orthomosaics analysed in this study are available from the corresponding author upon reasonable request.
 
-  *Acknowledgments:* The authors thank the atlanTTic Research Center of the Universidade de Vigo and ANFACO-CECOPESCA for the orthomosaic processing.
+  *Acknowledgments:* The authors thank the atlanTTic Research Center of the Universidade de Vigo and ANFACO-CECOPESCA for the orthomosaic processing. During the preparation of this manuscript, the authors used Claude (Anthropic, Claude Opus 5.5) for drafting and editing text, writing analysis code and preparing figures. The authors have reviewed and edited the output and take full responsibility for the content of this publication.
 
   *Conflicts of Interest:* The authors declare no conflicts of interest.
 ]

@@ -90,6 +90,7 @@ def delatex(s: str) -> str:
                lambda m: __import__("unicodedata").normalize("NFC", m.group(2) + ACC[m.group(1)]), s)
     s = s.replace("\\&", "&").replace("--", "–").replace("~", "\u00a0")
     s = re.sub(r"\\textendash\s*", "–", s)
+    s = re.sub(r"\\(itshape|em|textit)\s*", "", s).replace("$\\ell_1$", "ℓ1")
     return s.replace("{", "").replace("}", "")
 
 
@@ -542,13 +543,74 @@ ol.refs li { font-size: 9pt; line-height: 11.5pt; }
                 f"<style>{css}</style></head><body>\n" + "\n".join(o) + "\n</body></html>")
 
 
+BACK = ("Author Contributions", "Funding", "Institutional Review Board Statement", "Informed Consent Statement",
+        "Data Availability Statement", "Acknowledgments", "Conflicts of Interest", "Supplementary Materials")
+
+
+def mdpi_tokens(doc: str) -> tuple[str, str]:
+    """Mark every paragraph of the HTML with a @@kind@@ token for html2mdpi.ps1, which applies the
+    styles of the official MDPI Word template. Returns (front part up to the authors, the rest)."""
+    body = doc[doc.index("<body>") + 6:doc.index("</body>")]
+    body = re.sub(r"font-size:\d+pt;?", "", body)
+    body = body.replace('<p class="article">', "<p>@@article@@")
+    body = re.sub(r"<h1>(.*?)</h1>", r"<p>@@title@@\1</p>", body, flags=re.S)
+    def authors(m):
+        t = m.group(1)
+        head, sep, last = t.rpartition("</sup>, ")
+        return "<p>@@authors@@" + (head + "</sup> and " + last if sep else t) + "</p>"
+    body = re.sub(r'<p class="authors">(.*?)</p>', authors, body, flags=re.S)
+    body = re.sub(r'<p class="affil"><sup>([^<]+)</sup>\s*', r"<p>@@aff@@\1@@TAB@@", body)
+    body = re.sub(r'<p class="abstract"><b>Abstract:</b>\s*', "<p>@@abshead@@<b>Abstract</b></p><p>@@abs@@", body)
+    body = re.sub(r'<p class="abstract keywords">(.*?)</p>', r"<p>@@kw@@\1</p><p>@@line@@</p>", body, flags=re.S)
+    for h, k in (("h2", "h1"), ("h3", "h2"), ("h4", "h3")):
+        body = body.replace(f"<{h}>", f"<{h}>@@{k}@@")
+    body = body.replace('<p class="figure">', "<p>@@fig@@")
+    body = re.sub(r'<p class="caption">(Figure|Table) ([\w.]+): ', r"<p>@@CAP\1@@<b>\1 \2.</b> ", body)
+    body = body.replace("@@CAPFigure@@", "@@fcap@@").replace("@@CAPTable@@", "@@tcap@@")
+    def refs(m):
+        return "".join(f"<p>@@ref@@{x}</p>" for x in re.findall(r"<li>(.*?)</li>", m.group(1), re.S))
+    body = re.sub(r'<ol class="refs">(.*?)</ol>', refs, body, flags=re.S)
+    def lst(m):
+        tag, kind = m.group(1), ("ol" if m.group(1) == "ol" else "ul")
+        items = re.findall(r"<li>(.*?)</li>", m.group(2), re.S)
+        return "".join(f"<p>@@{kind}{'1' if i == 0 and kind == 'ol' else ''}@@{x}</p>" for i, x in enumerate(items))
+    body = re.sub(r"<(ol|ul)>(.*?)</\1>", lst, body, flags=re.S)
+    def plain(m):
+        t = m.group(1)
+        if re.match(r"<b>(%s)" % "|".join(BACK), t):
+            return "<p>@@back@@" + t
+        if t.startswith("<b>Abbreviations</b>"):
+            return "<p>@@h1@@Abbreviations"
+        if t.startswith("The following abbreviations"):
+            return "<p>@@pni@@" + t
+        return "<p>@@p@@" + t
+    body = re.sub(r"<p>(?!@@)(.*?)(?=</p>)", plain, body, flags=re.S)
+    body = body.replace("<p>@@h1@@Abbreviations</b>", "<p>@@h1@@Abbreviations")
+    k = body.index("@@aff@@")
+    k = body.rindex("<p>", 0, k)
+    wrap = lambda b: '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' + b + "</body></html>"
+    return wrap(body[:k]), wrap(body[k:])
+
+
 def main():
     src_p, out_p = Path(sys.argv[1]), Path(sys.argv[2])
     src = src_p.read_text(encoding="utf-8")
     bibm = re.search(r'#bibliography\("([^"]+)"', src)
     bib = parse_bib((src_p.parent / bibm.group(1)).read_text(encoding="utf-8"))
     c = Conv(src, bib, src_p.parent)
-    out_p.write_text(c.run(), encoding="utf-8")
+    doc = c.run()
+    out_p.write_text(doc, encoding="utf-8")
+    fa, fb = mdpi_tokens(doc)
+    out_p.with_name(out_p.stem + "_mdpi_a.html").write_text(fa, encoding="utf-8")
+    # plain front matter for the template's own title and author paragraphs
+    import json as _json
+    ttl = re.search(r"@@title@@(.*?)</p>", fa, re.S).group(1)
+    auth = re.search(r"@@authors@@(.*?)</p>", fa, re.S).group(1)
+    parts = re.findall(r"(.*?)<sup>(.*?)</sup>", auth, re.S)
+    out_p.with_name(out_p.stem + "_mdpi_front.json").write_text(_json.dumps({
+        "title": html.unescape(re.sub(r"<[^>]+>", "", ttl)),
+        "authors": [[html.unescape(n), m] for n, m in parts]}, ensure_ascii=False), encoding="utf-8")
+    out_p.with_name(out_p.stem + "_mdpi_b.html").write_text(fb, encoding="utf-8")
     out_p.with_name(out_p.stem + "_sidebar.html").write_text(
         '<!DOCTYPE html><html><head><meta charset="utf-8"><style>p { font-family: \'Palatino Linotype\'; '
         'font-size: 7pt; line-height: 9pt; margin: 0 0 9pt 0; text-align: left; }</style></head><body>'
