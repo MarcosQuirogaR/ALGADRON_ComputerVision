@@ -371,7 +371,7 @@ def fig_beach():
         over[lab == k] = to_rgb(col)
 
     fig = plt.figure(figsize=(7.2, 5.0))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 1], hspace=0.7, wspace=0.55)
+    gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 1], hspace=0.7, wspace=0.75)
     a0, a1, a2 = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[0, 2])
     a0.imshow(rgb); a0.set_title("(a) Block B, true colour")
     a1.imshow(over); a1.set_title("(b) Transferred labels")
@@ -412,7 +412,7 @@ def fig_beach():
 
     # (d-f) physical indices: beach median per NDVI bin vs plot IQR per species
     lab_rng = chk["lab"]
-    titles = {"GPI": "(d) Green-peak index", "BAI": "(e) Brown-algae index", "NIRS": "(f) NIR slope R860/R760"}
+    titles = {"GPI": "(d) Green-peak index", "BAI": "(e) Brown-algae index", "NIRS": "(f) NIR slope R860/R780"}
     # median index per NDVI bin is stored in beach_purity.json
     for j, idx in enumerate(("GPI", "BAI", "NIRS")):
         a = fig.add_subplot(gs[1, j])

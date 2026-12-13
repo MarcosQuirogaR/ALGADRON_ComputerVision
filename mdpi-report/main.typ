@@ -40,19 +40,19 @@
     "controlled experiment",
     "temporal transfer",
     "open-set recognition",
-    "spectral unmixing",
+    "spectral library",
   ),
   doi: "10.3390/rs-preprint",
   venue-abbrv: [_Remote Sens._],
   venue-link: "https://www.mdpi.com/journal/remotesensing",
   abstract: [
-    UAV hyperspectral imaging can map intertidal macroalgae at centimetre scale, but species maps need labelled spectra, and accuracies measured within one scene say little about another day.
-    We laid out mounds of four macroalgae, _Ulva_ spp. and _Codium_ spp. (green) and _Saccorhiza polyschides_ and _Gongolaria baccata_ (brown), on a tarp following a rotating plan, and flew them five times in four weeks with a Resonon Pika-L sensor (400–900 nm, 1 cm).
-    Mounds were located automatically, and classifiers were always tested on a visit they never saw.
-    On brightness-normalised spectra, a support vector machine labelled 82 of 90 mounds correctly (pixel accuracy 0.87, 95% interval 0.81–0.93; kappa 0.83) and all 13 mounds of a second flight line, while the spectral angle mapper reached 0.66.
+    UAV hyperspectral imaging can map intertidal macroalgae, but species maps need labelled spectra, and accuracies measured within one scene say little about another day.
+    We laid out mounds of four macroalgae, _Ulva_ spp. and _Codium_ spp. (green) and _Saccorhiza polyschides_ and _Gongolaria baccata_ (brown), on a tarp following a rotating plan, and flew them five times with a Resonon Pika-L sensor (400–900 nm, 1 cm).
+    Classifiers were always tested on a visit they never saw.
+    On brightness-normalised spectra, a support vector machine labelled 82 of 90 mounds correctly (pixel accuracy 0.87, 95% CI 0.81–0.93; kappa 0.83) and 12–13 of 13 mounds of a second flight line, while the spectral angle mapper reached 0.66.
     Seven mounds contradicted the plan consistently; without them, 82 of 83 mounds were correct.
     We then transferred the model to a beach survey at Praia da Ladeira (Spain, 2 cm).
-    With an open-set rule that leaves unfamiliar or mixed pixels unlabelled, the model identified the purest emergent vegetation as brown algae, consistent with label-free pigment indices, and the plots showed which spectral features transfer to the shore (pigment absorption) and which call for shore-specific training (near-infrared structure).
+    With an open-set rule that leaves unfamiliar or mixed pixels unlabelled, the model identified the purest emergent vegetation as brown algae, consistent with a visible-only model and, in one block, label-free pigment indices, and the plots showed which spectral features transfer to the shore (pigment absorption) and which call for shore-specific training (near-infrared structure).
   ],
   details: [
     *Academic Editor:* anonymous.
@@ -127,7 +127,7 @@ The objectives of this paper are:
 (ii) to measure how well the four species can be separated when training and test come from different days, at the pixel and at the mound level, and to compare five common classifiers;
 (iii) to test the segmentation on the alternative scene;
 (iv) to transfer the classifier to the beach survey, with an open-set rule that leaves unfamiliar spectra unlabelled, and to check the transferred maps against simple, physically interpretable band ratios.
-Every accuracy reported here comes from a visit or a scene that the model did not see during training, and whose labels did not influence the choice of training data.
+Every accuracy reported here comes from a visit or a scene that the model did not see during training; for the leave-one-visit-out accuracies, the labels of the test visit also did not influence the choice of training data.
 
 = Materials and Methods
 
@@ -228,7 +228,7 @@ Each mosaic was first decimated to a 2 cm grid for this step, and three masks we
 + *Grid.* The long axis of the tarp gives a local south–north frame. Rows of mounds are tracked from the southern edge with the expected spacing (1.40 m in V01 and 1.15 m elsewhere, with 1.70 m between blocks), and the two columns are found by splitting the across-tarp positions into two groups.
 
 Each detected object is matched to the nearest free position of the grid, and its species is read from the plan.
-A position with no compact object (fill ratio above 0.5, elongation below 2.5, area above 0.05 m#super[2]) is recorded as absent.
+A position with no compact object is recorded as absent (compact: fill ratio above 0.5, elongation below 2.5 and area above 0.05 m#super[2]).
 
 For classification, the 2 cm masks were brought back to the native 1 cm grid and eroded by 3 cm, so that only core pixels, away from the mixed edge with the tarp, carry a species label.
 Background samples of tarp and soil (6000 pixels per scene) were drawn as two extra classes for the segmentation maps of @sec:segmaps.
@@ -245,7 +245,7 @@ We also tested raw reflectance, but kept the normalised shape since the goal is 
 
 Five classifiers of increasing flexibility were compared, all from scikit-learn @pedregosa2011sklearn:
 
-- *SAM*: spectral angle to the mean spectrum of each species @kruse1993sam, with no other training. It is the usual baseline in hyperspectral mapping.
+- *SAM* (spectral angle mapper): spectral angle to the mean spectrum of each species @kruse1993sam, with no other training. It is the usual baseline in hyperspectral mapping.
 - *LDA*: linear discriminant analysis on the first 40 principal components of the standardised features.
 - *RF*: random forest with 300 trees and a minimum of three samples per leaf @breiman2001rf.
 - *SVM*: support vector machine with a radial basis kernel, $C = 10$ and default kernel width, on standardised features @cortes1995svm @melgani2004svm.
@@ -281,26 +281,26 @@ All accuracies are reported both on all mounds (labels as planned) and on the mo
 
 Full maps of every scene were produced with six classes (four species, tarp and soil).
 Each scene was segmented by a model that never saw it: the principal scenes by the LOVO model of their own fold, and the alternative scene by a model trained on V02–V05 only.
-The SVM was applied to every 2 cm pixel within 0.8 m of the tarp, and each mound was scored by the majority class over its full footprint, edges included.
+The SVM was applied within 0.8 m of the tarp on a 2 cm grid of native 1 cm spectra (every second pixel in each direction, so no spectra were mixed by resampling), and each mound was scored by the majority class over its full footprint, edges included.
 
 == Transfer to the Beach <sec:transfer>
 
 On the beach there is no labelled reference, so the transfer was designed to fail safely and to be checkable.
 
-*Vegetation mask.* Only pixels with NDVI ≥ 0.25 were classified. This model-free threshold comes from our earlier unsupervised analysis of the same mosaics, where it agreed with a sub-pixel unmixing estimate of vegetated cover (4.31% and 4.86% of Block B); the vegetation endmembers of that analysis could not be named, because the literature references used for naming lie within 2.6–6.9° of each other @hochberg2003benthic @kutser2006seaweed @smithalberte1994absorption.
+*Vegetation mask.* Only pixels with a normalised difference vegetation index (NDVI) @rouse1974ndvi of at least 0.25 were classified. This model-free threshold comes from our earlier unsupervised analysis of the same mosaics (code and results in the released repository), where it agreed with a sub-pixel unmixing estimate of vegetated cover (4.31% and 4.86% of Block B); the vegetation endmembers of that analysis could not be named, because the literature references used for naming lie within 2.6–6.9° of each other @hochberg2003benthic @kutser2006seaweed @smithalberte1994absorption.
 
 *Open-set rule.* A classifier trained on four species will assign every input to one of them, including red algae, seagrass, wrack or wet sand, which it has never seen @scheirer2013openset.
-We therefore modelled each species as a Gaussian in the space of the first 20 principal components of the training features, and computed the squared Mahalanobis distance $d^2$ of each pixel to the class predicted by the SVM.
+We therefore modelled each species as a Gaussian in the space of the first 20 principal components of the standardised training features of the model, and computed the squared Mahalanobis distance $d^2$ of each pixel to the class predicted by the SVM.
 The rejection threshold is the 99th percentile of $d^2$ over correctly classified pixels of held-out visits (LOVO), so it is set by how much the species vary from day to day, not by the beach.
 Pixels beyond it are labelled _unknown_.
-The final beach model was trained on all five principal visits, excluding the flagged mounds.
+The final beach model was trained on all five principal visits, excluding the flagged mounds; because its training spread is no wider than that of the four-visit models that set the threshold, the rule can only be more conservative on the beach.
 
 *Label-free checks.* Two checks need no field labels.
 First, the mean spectral shape of the beach pixels assigned to each species was compared with the mean shape of that species in the plots, by spectral angle.
 Second, three band ratios with a clear physical meaning were computed for each beach class and compared with the distribution of the same species in the plots:
 the green-peak index $"GPI" = R_555 \/ ((R_490 + R_670)\/2)$, high for the chlorophyll-_b_ green peak;
 the brown-algae index $"BAI" = (R_570 - R_520)\/(R_570 + R_520)$, which responds to fucoxanthin absorption near 520 nm;
-and the near-infrared slope $"NIRS" = R_860 \/ R_760$, which separates the rising near-infrared plateau of the thick brown thalli from the flat plateau of the green ones.
+and the near-infrared slope $"NIRS" = R_860 \/ R_780$, which separates the rising near-infrared plateau of the thick brown thalli from the flat plateau of the green ones.
 If the classifier transferred well, each beach class should fall inside the plot range of its own species.
 These checks use no labels, so they test the transferred maps independently of the classifier.
 
@@ -317,7 +317,7 @@ Every script has a fixed random seed, and the full pipeline, from mound location
 
 The automatic localisation found 90 mounds in the five principal scenes and 13 in the alternative scene (@fig:plots).
 V02 to V05 hold 18, 20, 20 and 19 mounds of the 20 planned, and the missing positions (V02 P04C and P05A, V05 P03D) show only bare tarp in the true-colour images.
-V01 holds 13: the northern block P05 and three other positions were not mounted on that day, which agrees with the larger, condition-varied mounds of the V01 plan.
+V01 holds 13: the northern block P05 and three other positions were left empty on that day, when the mounds were larger and varied in condition.
 The two passes over V01 gave exactly the same set of 13 occupied positions, an independent check of the localisation since the alternative scene was flown and calibrated separately.
 Every contour in @fig:plots lies on a single mound, and in every visit the contours planned as _Ulva_ fall on the bright green mounds, which confirms the orientation of the plan on the tarp.
 Mound areas on the 2 cm mask ranged from 0.14 to 0.38 m#super[2] (median 0.29 m#super[2]).
@@ -391,7 +391,7 @@ Running the audit outside the folds, as a single pass over all visits, gives the
 
 SAM, which only measures the angle to the mean of each species, reaches 0.660 overall accuracy and is the least accurate model on every visit (@fig:accuracy a): the four species are not separated by a single mean shape when the data come from different days.
 LDA (0.812), RF (0.839), MLP (0.865) and SVM (0.872) all do much better.
-The SVM is the most accurate model on four of the five visits, and the MLP on V04 by 0.3 points; MLP and SVM are within one point of each other and RF three points lower, differences smaller than the spread between visits, and the four models give the same mound accuracy.
+The SVM is the most accurate model on four of the five visits, and the MLP on V04 by 0.3 points; MLP and SVM are within one point of each other and RF three points lower, differences that five paired visits cannot resolve, and the four models give the same mound accuracy.
 Accuracy drops from the first visits to the last (SVM 0.94 for V01, 0.95 for V02, 0.87 for V03, 0.85 for V04 and 0.78 for V05), and most of this drop comes from the flagged mounds, which hold 10–16% of the pixels of V03–V05 and are almost entirely classified as another species.
 Training on the plan labels without any audit gives an SVM overall accuracy of 0.845; removing the flagged mounds from training raises it to 0.872, which shows that the few deviations harmed the model when they were trusted.
 
@@ -404,7 +404,7 @@ On the unflagged mounds, 69% of the remaining pixel errors fall between the two 
 #figure(
   caption: [Accuracy of the five classifiers on held-out data.
     LOVO: leave-one-visit-out with the label audit nested in each fold, pooled over the five principal visits; _all_ uses the plan labels for all 90 mounds, _unflagged_ excludes the seven mounds of @tab:flagged; _visits_ is the mean ± standard deviation of the overall accuracy over the five held-out visits.
-    ALT: test on the alternative pass of V01, training with or without the V01 principal scene.
+    ALT: test on the alternative pass of V01, training with or without the V01 principal scene, with the single label audit over all five visits (core pixels).
     Mound accuracy is the share of mounds whose majority label equals the plan (90 mounds for LOVO all, 83 unflagged, 13 for ALT).
   ],
   table(
@@ -434,7 +434,7 @@ On the unflagged mounds, 69% of the remaining pixel errors fall between the two 
 
 On the alternative pass of V01, the SVM trained on all five principal scenes reaches 0.877 overall accuracy, and 0.870 when V01 is left out of training (@tab:models).
 The small difference shows that the model does not rely on having seen the same mounds: an independent model, trained only on V02–V05, gives almost the same answer.
-At the mound level, LDA, RF, MLP and SVM classify all 13 mounds correctly in both settings (Wilson interval 77–100%, since 13 mounds are few), while SAM gets 9 of 13.
+At the mound level, scored on core pixels, LDA, RF, MLP and SVM classify all 13 mounds correctly in both settings (Wilson interval 77–100%, since 13 mounds are few), while SAM gets 9 of 13.
 The pixel accuracy on the alternative pass (0.87–0.88) is below that on the principal V01 scene (0.94).
 This scene was flown along a different line on the same day, with its own panel calibration and view geometry; @fig:segmaps shows that the extra errors are thin streaks along the bright wrinkles of the tarp and specks inside the mounds, rather than whole mounds changing class.
 
@@ -468,15 +468,16 @@ On the alternative scene, segmented by a model trained only on V02–V05, 12 of 
 
 == The Beach: Species Recognition <sec:res-beach>
 
-The vegetation mask covers 4.31% of the surveyed area of Block B (103.9 m#super[2]) and 4.37% of Block A (@fig:ndvi).
-Applied to the 259 725 vegetated pixels of Block B and the 259 676 of Block A, the full-spectrum SVM with the open-set rule ($d^2$ threshold 90.4, from held-out visits) leaves 46.8% and 36.8% of them as _unknown_ (@tab:beach).
-Among the accepted pixels, _Saccorhiza_ dominates in both blocks (45.0% and 53.6% of all vegetated pixels), followed by _Gongolaria_ (4.0% and 7.0%), with small shares of _Ulva_ and _Codium_.
+The vegetation mask covers 4.37% of the surveyed area of Block A and 4.31% of Block B (103.9 m#super[2]; @fig:ndvi).
+Applied to the 259 676 vegetated pixels of Block A and the 259 725 of Block B, the full-spectrum SVM with the open-set rule ($d^2$ threshold 90.4, from held-out visits) leaves 36.8% and 46.8% of them as _unknown_ (@tab:beach).
+Among the accepted pixels, _Saccorhiza_ dominates in both blocks (53.6% and 45.0% of all vegetated pixels), followed by _Gongolaria_ (7.0% and 4.0%), with small shares of _Ulva_ and _Codium_.
+Below NDVI 0.65, 82–98% of the accepted pixels are labelled _Saccorhiza_ and none _Codium_ or _Gongolaria_, so the shares in @tab:beach describe how the model labels mixed pixels rather than the cover of each species; species proportions are read from the purest pixels below.
 The two blocks, flown over the same shore in the same low-tide window, give similar proportions.
-The mean shapes of the beach pixels assigned to _Codium_ and _Gongolaria_ lie within 3.5° and 10° of their plot means, but those assigned to _Ulva_ and _Saccorhiza_ lie 14–16° away, far more than the day-to-day spread of these species in the plots (@fig:beach_spectra).
+The mean shapes of the beach pixels assigned to _Codium_ and _Gongolaria_ lie within 3.5° and about 10° of their plot means, but those assigned to _Ulva_ and _Saccorhiza_ lie 14–16° away, far more than the day-to-day spread of these species in the plots (@fig:beach_spectra).
 The open-set distance of the beach pixels falls toward the plot range as the pixels become purer, so most rejected pixels are mixtures rather than foreign material (@fig:openset).
 
 #figure(
-  caption: [Species recognised on the vegetated pixels (NDVI ≥ 0.25) of the beach, as a share of the vegetated pixels and as area, with the full-spectrum SVM and the open-set rule.
+  caption: [Labels assigned to the vegetated pixels (NDVI ≥ 0.25) of the beach, as a share of the vegetated pixels and as area, with the full-spectrum SVM and the open-set rule.
     The last two rows give the same shares for the purest pixels only (NDVI ≥ 0.65), from a random sample of 60 000 vegetated pixels per block.
   ],
   table(
@@ -504,7 +505,7 @@ The open-set distance of the beach pixels falls toward the plot range as the pix
 #figure(
   image("figures/sp_fig_openset.png", width: 100%),
   caption: [
-    Open-set distance $d^2$ (squared Mahalanobis distance to the predicted species, PCA-20 space).
+    Open-set distance $d^2$ (squared Mahalanobis distance to the predicted species in the space of the first 20 principal components).
     (a) Distribution for pixels of the held-out plot visits classified correctly (grey) or wrongly (dashed), and for vegetated beach pixels of the least pure (NDVI 0.25–0.35) and purest (NDVI ≥ 0.65) bins, Blocks A and B pooled; the red line is the rejection threshold, the 99th percentile of the held-out correct pixels.
     (b) Median and interquartile range of $d^2$ per NDVI bin for each block, against the interquartile range of the held-out correct plot pixels (grey band).
     Beach pixels from a random sample of 60 000 vegetated pixels per block.
@@ -520,8 +521,8 @@ At NDVI ≥ 0.65, the brown-algae index reaches 0.15 (Block A) and 0.20 (Block B
 The purest beach vegetation is therefore clearly not _Ulva_-like.
 In Block B its pigment indices fall in the range of the brown species; in Block A they fall in the overlap between the browns and _Codium_, whose carotenoid siphonaxanthin also absorbs in the green, so the indices alone do not separate a brown from a _Codium_-like signal there.
 Third, the near-infrared slope does not follow.
-At all purity levels it stays at 1.0–1.2, the value of the green species in the plots, and far from the 1.7–1.9 of the piled brown mounds.
-This is a difference in structure, not in pigment, and it is the reason why the beach pixels labelled _Saccorhiza_ lie 14° from their plot mean.
+At all purity levels it stays at 1.05–1.13, the value of the green species in the plots (medians 1.09–1.13), and far from the 1.50–1.54 of the piled brown mounds.
+This is a difference in structure, not in pigment, and it is the reason why the beach pixels labelled _Saccorhiza_ lie 14–15° from their plot mean.
 
 To separate the pigment signal from the structure, we repeated the test with an SVM that sees only 400–700 nm (72 features), with the same protocol.
 In the plots this visible-only model is less accurate than the full one (leave-one-visit-out overall accuracy 0.834 with plan labels and 0.906 on unflagged mounds, against 0.873 and 0.949 for the full model with the same single audit), and nearly all the loss is between the two brown species (F#sub[1] 0.82 for _Saccorhiza_ and 0.88 for _Gongolaria_); green and brown are still told apart in 97.8% of the pixels.
@@ -546,7 +547,7 @@ The visible-only model also rejects almost nothing (0.04–0.4% of vegetated pix
 == What the Controlled Plots Show
 
 The main result of the plots is that four common macroalgae, two green and two brown, can be told apart from UAV hyperspectral data with a model trained on other days.
-With no tuning on the test data and with the labels taken from a written plan, a standard SVM labels 91% of the mounds of an unseen visit correctly, and 99% of the mounds whose spectra do not contradict the plan.
+With no tuning on the test data and with the labels taken from a written plan, a standard SVM labels 91% of the mounds of an unseen visit correctly, and 99% of the mounds whose spectra do not contradict the plan (an upper bound, since the flags rely on classifier agreement).
 The error rate per pixel is higher, about 13% with plan labels, but it concentrates in the flagged mounds and in the brown pair, and a majority vote over a patch removes most of the rest.
 
 Three choices made this transfer possible.
@@ -566,20 +567,20 @@ _Codium_ also carries siphonaxanthin, so part of this separation may be pigment;
 
 The label audit deserves a comment.
 A plan is the usual source of labels in controlled experiments, and it is rarely checked.
-Here 7 of 90 mounds contradict the plan in a way that three classifiers agree on and the true-colour images support, and they cluster where substitutions are most likely.
+Here 7 of 90 mounds contradict the plan in a way that all three audit classifiers reject and the true-colour images support, and they cluster where substitutions are most likely.
 Trusting those labels cost about three points of accuracy (0.845 against 0.872); nesting the audit inside the folds, so that the test visit never decides which training mounds are removed, gives the same result as a single audit. Reporting only the "clean" figure would overstate the result.
 We therefore report both, and we recommend that controlled-plot campaigns keep a photographic as-built record of every mound.
 
 == What Transfers to the Shore
 
 The plots make it possible to separate what the classifier carries to the beach from what the beach adds.
-A classifier trained on four species always answers with one of them; the open-set rule removes that bias by leaving unlabelled about 40% of the vegetated beach pixels, those farther from their predicted species than 99% of the correctly classified held-out plot pixels.
+A classifier trained on four species always answers with one of them; the open-set rule removes that bias by leaving unlabelled 37–47% of the vegetated beach pixels, those farther from their predicted species than 99% of the correctly classified held-out plot pixels.
 The rule behaves as intended.
 At 2 cm, a beach pixel with NDVI 0.3 holds a small fraction of algae on wet sand, while the plot mounds filled their pixels completely, and rejection falls below 20% as the pixels become purer, so the rule acts mainly on mixtures.
 
 For the purest pixels, the plots provide a label-free check of the transferred labels.
 The pigment indices of the beach move away from _Ulva_ and toward the brown species, so the dominance of brown labels agrees with a physical signal that the classifier was not asked about directly, and two models built on different spectral ranges agree on a brown-dominated emergent vegetation on this shore in April, consistent with the brown thalli seen during the field inspection.
-The plot spectra also correct the literature library of the unsupervised analysis, against which 98–100% of the vegetated beach pixels are closer to the green than to the brown reference in the 450–700 nm range: those references are too coarse to separate the groups, and sensor-matched plot spectra resolve them.
+The plot spectra also show that the literature library of the unsupervised analysis cannot separate the groups: against it, 98–100% of the vegetated beach pixels are closer to the green than to the brown reference in the 450–700 nm range, while sensor-matched plot spectra resolve them.
 In Block A the indices are also compatible with _Codium_, and fucoxanthin-bearing diatom films or wrack, absent from the plots, would give a similar signal; the group-level result is therefore best read as brown-dominated vegetation with a possible minor contribution of these materials.
 
 Within the brown group, the plots identify which part of the spectrum carries the species information and how it changes on the shore.
@@ -612,14 +613,14 @@ We built controlled plots with mounds of four common Galician macroalgae, two gr
 The main conclusions are:
 
 + The mounds can be located and linked to the mounting plan automatically from the hyperspectral mosaics, and the result is repeatable on a second, separately calibrated flight line.
-+ With brightness-normalised spectral shapes (400–900 nm), an SVM trained on four visits labels 91% of the mounds of the fifth visit correctly using the plan labels (pixel accuracy 0.872, 95% interval 0.81–0.93, kappa 0.827), and 99% of the mounds whose spectra agree with the plan.
-  LDA, RF and MLP perform similarly, within the spread between visits; SAM is 21 points worse.
-+ On the alternative scene, all 13 mounds are classified correctly even when the model has never seen them.
++ With brightness-normalised spectral shapes (400–900 nm), an SVM trained on four visits labels 91% of the mounds of the fifth visit correctly using the plan labels (pixel accuracy 0.872, 95% CI 0.81–0.93, kappa 0.827), and 99% of the mounds whose spectra agree with the plan.
+  LDA, RF and MLP perform similarly; SAM is 21 points worse.
++ On the alternative scene, 13 of 13 mounds are classified correctly on core pixels, and 12 of 13 over full footprints, even when the model has never seen them.
 + Apart from the mounds that contradict the plan, most errors are between the two brown species; the two greens are separated as easily as a green from a brown.
-+ Seven of the 90 mounds contradict the plan in a consistent way. Excluding them from training raised accuracy, and reporting with and without them gives an honest range.
-+ On the beach, an open-set rule leaves about 40% of the vegetated pixels unlabelled, mostly mixed pixels at 2 cm. The purest beach vegetation is labelled as brown algae, in agreement with label-free pigment indices and with a visible-only model. The plots show that the pigment signal transfers directly, while the near-infrared structure that separates the two brown species depends on canopy geometry, so species proportions on the shore require training thalli in their natural, thin-layer form.
++ Seven of the 90 mounds contradict the plan in a consistent way. Excluding them from training raised accuracy, and reporting with and without them bounds the effect of label errors.
++ On the beach, an open-set rule leaves 37–47% of the vegetated pixels unlabelled, mostly mixed pixels at 2 cm. The purest beach vegetation is labelled as brown algae, in agreement with a visible-only model and, in one block, with label-free pigment indices. The plots show that the pigment signal transfers directly, while the near-infrared structure that separates the two brown species depends on canopy geometry, so species proportions on the shore require training thalli in their natural, thin-layer form.
 
-The plots turn a single unsupervised survey into a calibrated test of what UAV hyperspectral data can say about macroalgal species, and show where the next campaign should invest: thin mounds on wet sand, red algae and wrack in the training set, and a few identified patches on the shore.
+The plots turn a single unsupervised survey into a controlled test of what UAV hyperspectral data can say about macroalgal species, and show where the next campaign should invest: thin mounds on wet sand, red algae and wrack in the training set, and a few identified patches on the shore.
 
 #v(10pt)
 
@@ -666,15 +667,16 @@ The plots turn a single unsupervised survey into a calibrated test of what UAV h
     align: (left, left, left, left),
     stroke: none,
     inset: 2.5pt,
-    [ALT], [Alternative-scene test], [NIR], [Near-Infrared],
+    [AGL], [Above Ground Level], [MLP], [Multilayer Perceptron],
+    [ALT], [Alternative-scene test], [NDVI], [Normalised Difference Vegetation Index],
     [BAI], [Brown-Algae Index], [NIRS], [Near-Infrared Slope],
     [BIP], [Band-Interleaved-by-Pixel], [OA], [Overall Accuracy],
-    [GPI], [Green-Peak Index], [RF], [Random Forest],
-    [GSD], [Ground Sampling Distance], [RTK], [Real-Time Kinematic],
-    [LDA], [Linear Discriminant Analysis], [SAM], [Spectral Angle Mapper],
-    [LOVO], [Leave-One-Visit-Out], [SVM], [Support Vector Machine],
-    [MLP], [Multilayer Perceptron], [UAV], [Unmanned Aerial Vehicle],
-    [NDVI], [Normalised Difference Vegetation Index], [], [],
+    [CEST], [Central European Summer Time], [RF], [Random Forest],
+    [CI], [Confidence Interval], [RTK], [Real-Time Kinematic],
+    [GPI], [Green-Peak Index], [SAM], [Spectral Angle Mapper],
+    [GSD], [Ground Sampling Distance], [SVM], [Support Vector Machine],
+    [LDA], [Linear Discriminant Analysis], [UAV], [Unmanned Aerial Vehicle],
+    [LOVO], [Leave-One-Visit-Out], [], [],
   )
 ]
 

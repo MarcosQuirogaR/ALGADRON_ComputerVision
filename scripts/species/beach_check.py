@@ -6,7 +6,7 @@ known from the controlled plots:
 
   GPI  green-peak index  = R555 / ((R490 + R670) / 2)   (chlorophyll-b green peak; high for Ulva)
   BAI  brown-algae index = (R570 - R520) / (R570 + R520) (fucoxanthin absorption at 520 nm)
-  NIRS NIR slope         = R860 / R760                    (rising NIR plateau of the thick browns)
+  NIRS NIR slope         = R860 / R780                    (rising NIR plateau of the thick browns)
 
 For each species we compare the median index of beach pixels assigned to it
 with the median and interquartile range of the controlled-plot pixels of the
@@ -42,7 +42,7 @@ def indices(X, wl):
     with np.errstate(divide="ignore", invalid="ignore"):
         gpi = b(555) / ((b(490) + b(670)) / 2)
         bai = (b(570) - b(520)) / (b(570) + b(520))
-        nirs = b(860) / b(760)
+        nirs = b(860) / b(780)
     return np.c_[gpi, bai, nirs]
 
 
